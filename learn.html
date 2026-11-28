@@ -246,7 +246,7 @@
 
 <div class="deck-bar">
   <div class="deck-top">
-    <span id="slideCounter"><strong>Slide 1 of 7</strong> • Overview &amp; Safety</span>
+    <span id="slideCounter"><strong>Slide 1 of 8</strong> • 1. Problem &amp; Safety</span>
     <div class="p-track"><div class="p-fill" id="deckFill"></div></div>
     <span style="font-size:0.78rem;">Tip: Use <code>←</code> / <code>→</code> keys to step</span>
   </div>
@@ -536,49 +536,110 @@
   </article>
 
   <!-- SLIDE 7 -->
-  <article class="slide" data-title="7. Fabrication &amp; Wrap-Up">
+  <article class="slide" data-title="7. PCB CAD Design">
     <div class="slide-head">
       <div>
-        <span class="slide-tag">Slide 07 • Fabrication &amp; Club Takeaways</span>
-        <h2>Single-Sided PCB, 3D Case &amp; Engineering Takeaways</h2>
-        <p class="slide-sub">From breadboard prototype to a classroom-manufacturable enclosure.</p>
+        <span class="slide-tag">Slide 07 • PCB CAD &amp; Fabrication</span>
+        <h2>Designing the Single-Sided Carrier PCB in CAD</h2>
+        <p class="slide-sub">From schematic netlist and mechanical footprint to Carvera CNC / home-etch Gerber files.</p>
       </div>
     </div>
 
     <div class="two-col">
-      <div class="spec-box" style="padding:16px;">
-        <div class="k">Carrier PCB Strategy</div>
-        <div class="v" style="margin-bottom:6px;">Single-Sided Copper Layout</div>
-        <p style="margin:0;font-size:0.88rem;color:var(--text-sec);">
-          All traces route on <strong>one bottom copper layer</strong> with zero trace crossings and no plated vias. That lets the club fabricate boards in-house by CNC-milling FR4 on a Carvera or laser-masking + chemical etching, instead of waiting on overseas board houses.
-        </p>
+      <div class="photo-card">
+        <img src="pcb/wiring_preview.svg" alt="Carrier PCB Layout Preview">
+        <div class="photo-cap"><strong>Carrier PCB Routing (62 × 96 mm)</strong>Single-sided bottom copper (<code>B_Cu</code>) layout generated from <code>pcb/generate_pcb.py</code> with zero trace crossings.</div>
       </div>
-      <div class="spec-box" style="padding:16px;">
-        <div class="k">Mechanical Enclosure</div>
-        <div class="v" style="margin-bottom:6px;">Parametric OpenSCAD Case</div>
-        <p style="margin:0;font-size:0.88rem;color:var(--text-sec);">
-          Modeled in OpenSCAD (<code>case/goal_tender_case.scad</code>) for multi-color 3D printing with cutouts for <code>16 mm</code> panel-mount buttons, USB-C power/programming, and the tuned quarter-wave antenna.
-        </p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="spec-box">
+          <div class="k">Step 1 • Mechanical Outline</div>
+          <div class="v">62.0 × 96.0 mm + 4 Mounting Holes</div>
+          <div class="d">Define <code>Edge_Cuts</code> first so the board matches the enclosure standoffs at <code>(±26.0, ±44.0) mm</code>.</div>
+        </div>
+        <div class="spec-box">
+          <div class="k">Step 2 • Footprints &amp; Pitch</div>
+          <div class="v">2.54 mm Headers (0.95 mm Drill)</div>
+          <div class="d">Place the 38-pin ESP32 (<code>22.86 mm</code> row spacing, USB at <code>-Y</code>) and the <code>2×4</code> CC1101 header at the top (<code>+Y</code>) so the antenna exits the case.</div>
+        </div>
+        <div class="spec-box">
+          <div class="k">Step 3 • Single-Sided Routing</div>
+          <div class="v">Bottom Copper Only (B_Cu)</div>
+          <div class="d">Route all SPI + <code>GDO0</code> + button traces on one layer with zero crossings—ready for Carvera CNC milling or laser-mask chemical etching.</div>
+        </div>
       </div>
     </div>
 
     <div class="callout-blue">
-      <strong>Key Engineering Takeaways for the Robotics Club:</strong>
-      <ul style="margin:8px 0 0;padding-left:20px;">
-        <li><strong>Measure before guessing:</strong> SDR spectrum sweeps caught the <code>316.504 MHz</code> drift that a 315 MHz assumption would have missed.</li>
-        <li><strong>Respect voltage &amp; RF physics:</strong> 3.3V logic protects the CC1101, and a <code>23.7 cm</code> λ/4 antenna maximizes signal strength.</li>
-        <li><strong>Design for failure modes:</strong> Non-blocking <code>millis()</code> timing guarantees E-STOP works at any millisecond, and encrypted BLE keeps the gym safe.</li>
-      </ul>
+      <strong>Download PCB CAD &amp; Manufacturing Files:</strong>
+      <div class="ctrl-row" style="margin-top:8px;">
+        <a class="nav-link" href="pcb/wiring_preview.svg" download>wiring_preview.svg</a>
+        <a class="nav-link" href="pcb/generate_pcb.py" download>generate_pcb.py</a>
+        <a class="nav-link" href="pcb/goal_tender_carrier-B_Cu.gbr" download>B_Cu.gbr</a>
+        <a class="nav-link" href="pcb/goal_tender_carrier-Edge_Cuts.gbr" download>Edge_Cuts.gbr</a>
+        <a class="nav-link" href="pcb/goal_tender_carrier-F_SilkS.gbr" download>F_SilkS.gbr</a>
+        <a class="nav-link" href="pcb/goal_tender_carrier.drl" download>Excellon .drl</a>
+      </div>
+    </div>
+  </article>
+
+  <!-- SLIDE 8 -->
+  <article class="slide" data-title="8. 3D Case CAD &amp; STL">
+    <div class="slide-head">
+      <div>
+        <span class="slide-tag">Slide 08 • Mechanical CAD &amp; 3D Printing</span>
+        <h2>Designing the Enclosure in OpenSCAD &amp; STL</h2>
+        <p class="slide-sub">Parametric CAD modeling around real PCB clearances, 16 mm panel buttons, and multi-color inlays.</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="sandbox">
+        <strong>Interactive 3D STL Preview: <code>case/case_base.stl</code></strong>
+        <canvas id="stlCanvas" width="460" height="260" style="height:260px;cursor:grab;"></canvas>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.8rem;color:var(--text-sec);">
+          <span id="stlStatus">Loading 3D mesh…</span>
+          <button class="pill-btn" onclick="resetStlView()">Reset View</button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="spec-box">
+          <div class="k">Step 1 • Parametric Shell</div>
+          <div class="v">74 × 132 × 44 mm (2.4 mm Wall)</div>
+          <div class="d">Built in OpenSCAD using <code>hull()</code> of 4 corner cylinders (<code>r = 5.0 mm</code>) with <code>44 mm</code> depth for socketed headers and <code>16 mm</code> button bodies.</div>
+        </div>
+        <div class="spec-box">
+          <div class="k">Step 2 • PCB Standoffs &amp; I/O</div>
+          <div class="v">5.0 mm Standoffs + Side Cutouts</div>
+          <div class="d">Standoffs align with the PCB at <code>(±26, ±44) mm</code>; side cutouts fit <code>13×8 mm</code> USB-C, <code>6.6 mm</code> SMA antenna, and <code>3.5 mm</code> LED.</div>
+        </div>
+        <div class="spec-box">
+          <div class="k">Step 3 • Multi-Color Lid Inlays</div>
+          <div class="v">0.6 mm Flush Face-Down Inlays</div>
+          <div class="d">Export separate STLs (base black lid, Red Hawk logo, white text) at <code>0.6 mm</code> thickness (3 layers @ <code>0.20 mm</code>) for crisp multi-color printing.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout-blue">
+      <strong>Download OpenSCAD Source &amp; 3D Print STLs:</strong>
+      <div class="ctrl-row" style="margin-top:8px;">
+        <a class="nav-link" href="case/goal_tender_case.scad" download>goal_tender_case.scad</a>
+        <a class="nav-link" href="case/case_base.stl" download>case_base.stl</a>
+        <a class="nav-link" href="case/case_lid_black.stl" download>case_lid_black.stl</a>
+        <a class="nav-link" href="case/case_lid_red_hawk.stl" download>case_lid_red_hawk.stl</a>
+        <a class="nav-link" href="case/case_lid_white_text.stl" download>case_lid_white_text.stl</a>
+      </div>
     </div>
 
     <div class="callout-green">
-      <strong>Hands-On Club Challenge:</strong> Open the interactive waveform in Slide 4, pick Channel <code>4</code> + <code>DOWN</code>, and calculate how many <code>113 ms</code> frames the ESP32 transmits during a 30-second test run—then verify the live Web Bluetooth interface in <a href="index.html" style="color:#6ee7b7;font-weight:700;">Open Remote →</a>.
+      <strong>Club Engineering Takeaways:</strong> Measure RF before guessing (<code>316.504 MHz</code>), respect 3.3V logic + <code>23.7 cm</code> λ/4 antenna physics, design non-blocking <code>millis()</code> firmware for instant E-STOP, and co-design PCB + enclosure dimensions from shared coordinates. <a href="index.html" style="color:#6ee7b7;font-weight:700;">Open Live Remote →</a>
     </div>
   </article>
 
   <div class="deck-footer">
     <button class="deck-nav-btn" id="prevBtn" onclick="stepSlide(-1)">← Previous</button>
-    <span id="footerLabel" style="font-size:0.88rem;color:var(--text-sec);font-weight:600;">1 / 7</span>
+    <span id="footerLabel" style="font-size:0.88rem;color:var(--text-sec);font-weight:600;">1 / 8</span>
     <button class="deck-nav-btn" id="nextBtn" onclick="stepSlide(1)">Next →</button>
   </div>
 </main>
@@ -819,6 +880,11 @@ const PHOTO_ANNOTATIONS = {
     { x: 14, y: 49, label: 'USB Power/Flash', desc: '5V USB input regulated down to 3.3V for ESP32 & CC1101.' },
     { x: 37, y: 69, label: 'SPI + GDO0 Bus', desc: 'P4 (GDO0), P5 (CSN), P18 (SCK), P19 (MISO), P23 (MOSI) to CC1101.' },
     { x: 65, y: 57, label: 'Local Buttons', desc: 'UP (blue), STOP (red), and DOWN (white) tactile switches to GND.' }
+  ],
+  'pcb/wiring_preview.svg': [
+    { x: 50, y: 20, label: 'CC1101 2×4 Header', desc: 'Top header (+Y) keeps the SMA antenna aimed out of the enclosure.' },
+    { x: 50, y: 55, label: 'ESP32 38-Pin Footprint', desc: '22.86 mm (0.9") row spacing, 2.54 mm pitch, 0.95 mm drills.' },
+    { x: 14, y: 12, label: 'Mounting Holes', desc: '4 corner holes at (±26, ±44) mm align with the 3D-printed case standoffs.' }
   ]
 };
 
@@ -906,6 +972,90 @@ document.querySelectorAll('.photo-card').forEach(card => {
     imgModal.classList.add('open');
   });
 });
+
+// Lightweight 3D ASCII STL Viewer (Slide 8)
+let stlTris = [], stlRotX = -0.75, stlRotZ = 0.55, stlDrag = false, stlLast = [0, 0];
+const stlCanvas = document.getElementById('stlCanvas');
+const stlCtx = stlCanvas.getContext('2d');
+
+function resetStlView() { stlRotX = -0.75; stlRotZ = 0.55; drawStl(); }
+
+function parseAsciiStl(txt) {
+  const tris = [];
+  const re = /vertex\s+([-\d.eE+]+)\s+([-\d.eE+]+)\s+([-\d.eE+]+)/g;
+  const verts = [];
+  let m;
+  while ((m = re.exec(txt)) !== null) verts.push([+m[1], +m[2], +m[3]]);
+  for (let i = 0; i + 2 < verts.length; i += 3) {
+    const a = verts[i], b = verts[i+1], c = verts[i+2];
+    const ux = b[0]-a[0], uy = b[1]-a[1], uz = b[2]-a[2];
+    const vx = c[0]-a[0], vy = c[1]-a[1], vz = c[2]-a[2];
+    const nx = uy*vz - uz*vy, ny = uz*vx - ux*vz, nz = ux*vy - uy*vx;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    tris.push({ v: [a, b, c], n: [nx/len, ny/len, nz/len] });
+  }
+  return tris;
+}
+
+function rotPt(p, rx, rz) {
+  const cz = Math.cos(rz), sz = Math.sin(rz);
+  const x1 = p[0]*cz - p[1]*sz, y1 = p[0]*sz + p[1]*cz, z1 = p[2] - 22;
+  const cx = Math.cos(rx), sx = Math.sin(rx);
+  return [x1, y1*cx - z1*sx, y1*sx + z1*cx];
+}
+
+function drawStl() {
+  const W = stlCanvas.width, H = stlCanvas.height;
+  stlCtx.clearRect(0, 0, W, H);
+  if (!stlTris.length) return;
+  const proj = [];
+  for (const t of stlTris) {
+    const p0 = rotPt(t.v[0], stlRotX, stlRotZ);
+    const p1 = rotPt(t.v[1], stlRotX, stlRotZ);
+    const p2 = rotPt(t.v[2], stlRotX, stlRotZ);
+    const n = rotPt([t.n[0], t.n[1], t.n[2] + 22], stlRotX, stlRotZ);
+    const nl = Math.hypot(n[0], n[1], n[2]) || 1;
+    const shade = Math.max(0.18, Math.min(1, 0.35 + 0.65 * Math.abs(n[2]/nl)));
+    proj.push({ p0, p1, p2, z: (p0[2] + p1[2] + p2[2]) / 3, shade });
+  }
+  proj.sort((a, b) => a.z - b.z);
+  const scale = 1.65;
+  for (const f of proj) {
+    const x0 = W/2 + f.p0[0]*scale, y0 = H/2 - f.p0[1]*scale;
+    const x1 = W/2 + f.p1[0]*scale, y1 = H/2 - f.p1[1]*scale;
+    const x2 = W/2 + f.p2[0]*scale, y2 = H/2 - f.p2[1]*scale;
+    const c = Math.round(55 + f.shade * 155);
+    stlCtx.fillStyle = `rgb(${Math.round(c*0.35)}, ${Math.round(c*0.65)}, ${c})`;
+    stlCtx.strokeStyle = 'rgba(15,23,42,0.25)';
+    stlCtx.beginPath();
+    stlCtx.moveTo(x0, y0); stlCtx.lineTo(x1, y1); stlCtx.lineTo(x2, y2);
+    stlCtx.closePath();
+    stlCtx.fill();
+  }
+}
+
+stlCanvas.addEventListener('pointerdown', e => {
+  stlDrag = true; stlLast = [e.clientX, e.clientY]; stlCanvas.setPointerCapture(e.pointerId);
+});
+stlCanvas.addEventListener('pointermove', e => {
+  if (!stlDrag) return;
+  stlRotZ += (e.clientX - stlLast[0]) * 0.012;
+  stlRotX += (e.clientY - stlLast[1]) * 0.012;
+  stlLast = [e.clientX, e.clientY];
+  drawStl();
+});
+stlCanvas.addEventListener('pointerup', () => { stlDrag = false; });
+
+fetch('case/case_base.stl')
+  .then(r => r.text())
+  .then(txt => {
+    stlTris = parseAsciiStl(txt);
+    document.getElementById('stlStatus').textContent = `Drag to rotate • ${stlTris.length.toLocaleString()} triangles`;
+    drawStl();
+  })
+  .catch(() => {
+    document.getElementById('stlStatus').textContent = '3D preview unavailable offline; download STL below.';
+  });
 </script>
 </body>
 </html>
