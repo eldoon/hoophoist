@@ -9,7 +9,7 @@ An **ESP32 + CC1101** Sub-GHz controller with a **Web Bluetooth** interface (`in
 - **Live Web Bluetooth App:** https://hoophoist.com
   *(Works in Chrome on macOS/Android, or the Bluefy browser on iOS/iPadOS.)*
 - **Interactive Engineering Presentation (`learn.html`):** https://hoophoist.com/learn.html
-  *(9-slide robotics club guide with annotated hardware photos, HT6026 waveform simulator, firmware/Web BLE code walkthrough, 3D STL viewer, PCB/CAD downloads, and public learning resources.)*
+  *(10-slide robotics club guide with annotated hardware photos, HT6026 waveform simulator, firmware/Web BLE code walkthrough, 3D STL viewer, PCB/CAD downloads, hosting/DNS/SSL breakdown, and public learning resources.)*
 
 ---
 

@@ -267,7 +267,7 @@
 
 <div class="deck-bar">
   <div class="deck-top">
-    <span id="slideCounter"><strong>Slide 1 of 9</strong> • 1. Problem &amp; Safety</span>
+    <span id="slideCounter"><strong>Slide 1 of 10</strong> • 1. Problem &amp; Safety</span>
     <div class="p-track"><div class="p-fill" id="deckFill"></div></div>
     <span style="font-size:0.78rem;">Tip: Use <code>←</code> / <code>→</code> keys to step</span>
   </div>
@@ -727,9 +727,67 @@
     </div>
   </article>
 
+  <!-- SLIDE 10 -->
+  <article class="slide" data-title="10. Hosting, DNS &amp; SSL">
+    <div class="slide-head">
+      <div>
+        <span class="slide-tag">Slide 10 • Web Architecture, DNS &amp; Security</span>
+        <h2>How This Website Is Built, Hosted &amp; Secured</h2>
+        <p class="slide-sub">From a static GitHub repository to <code>https://hoophoist.com</code> with DNS records, Let's Encrypt SSL, and Web Bluetooth.</p>
+      </div>
+    </div>
+
+    <div class="spec-grid">
+      <div class="spec-box">
+        <div class="k">Static Site Architecture</div>
+        <div class="v">Zero-Backend HTML/JS</div>
+        <div class="d">Pure client-side <code>index.html</code> + <code>learn.html</code>. No server or database needed—your browser talks directly to the ESP32 over BLE.</div>
+      </div>
+      <div class="spec-box">
+        <div class="k">Hosting &amp; CI/CD</div>
+        <div class="v">GitHub Pages (CDN)</div>
+        <div class="d">Every <code>git push</code> to <code>main</code> automatically rebuilds and publishes the site globally to GitHub's edge servers.</div>
+      </div>
+      <div class="spec-box">
+        <div class="k">Custom Domain</div>
+        <div class="v">CNAME + 4× A Records</div>
+        <div class="d"><code>CNAME</code> claims <code>hoophoist.com</code>; registrar DNS <code>A</code> records point apex traffic to GitHub Pages IPs.</div>
+      </div>
+      <div class="spec-box">
+        <div class="k">TLS / SSL Security</div>
+        <div class="v">Let's Encrypt HTTPS</div>
+        <div class="d">Encrypts traffic and unlocks browser <strong>Secure Context</strong> APIs required by Web Bluetooth.</div>
+      </div>
+    </div>
+
+    <div class="sandbox">
+      <strong>Interactive Connection Walkthrough: What Happens When You Visit <code>https://hoophoist.com</code>?</strong>
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="showWebTab(0, this)">1. Git Push &amp; Build</button>
+        <button class="tab-btn" onclick="showWebTab(1, this)">2. DNS Lookup</button>
+        <button class="tab-btn" onclick="showWebTab(2, this)">3. SSL / TLS Handshake</button>
+        <button class="tab-btn" onclick="showWebTab(3, this)">4. HTTPS &amp; Web Bluetooth</button>
+      </div>
+      <div class="tab-panel" id="webPanel"></div>
+    </div>
+
+    <div class="callout-blue">
+      <strong>Why does Web Bluetooth require SSL/HTTPS?</strong>
+      Browsers classify Bluetooth hardware access as a powerful capability. Plain <code>http://</code> pages can be tampered with on a gym's Wi-Fi network, so Chrome and Bluefy block <code>navigator.bluetooth</code> unless the page is served over a verified <code>https://</code> <strong>Secure Context</strong> (or <code>localhost</code> during development).
+    </div>
+
+    <div class="ref-box">
+      <strong>Public Learning Sources:</strong>
+      <a class="ref-link" href="https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site" target="_blank" rel="noopener">GitHub Pages Custom Domains ↗</a>
+      <a class="ref-link" href="https://en.wikipedia.org/wiki/Domain_Name_System" target="_blank" rel="noopener">How DNS Works ↗</a>
+      <a class="ref-link" href="https://letsencrypt.org/how-it-works/" target="_blank" rel="noopener">Let's Encrypt SSL/TLS ↗</a>
+      <a class="ref-link" href="https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts" target="_blank" rel="noopener">MDN Secure Contexts ↗</a>
+    </div>
+  </article>
+
   <div class="deck-footer">
     <button class="deck-nav-btn" id="prevBtn" onclick="stepSlide(-1)">← Previous</button>
-    <span id="footerLabel" style="font-size:0.88rem;color:var(--text-sec);font-weight:600;">1 / 9</span>
+    <span id="footerLabel" style="font-size:0.88rem;color:var(--text-sec);font-weight:600;">1 / 10</span>
     <button class="deck-nav-btn" id="nextBtn" onclick="stepSlide(1)">Next →</button>
   </div>
 </main>
@@ -909,6 +967,19 @@ function showCodeTab(idx, btn) {
   if (btn) [...btn.parentElement.children].forEach(b => b.classList.toggle('active', b === btn));
 }
 showCodeTab(0);
+
+// Hosting, DNS & SSL Walkthrough Tabs (Slide 10)
+const WEB_TABS = [
+  '<strong>1. Git Push &amp; Static Hosting:</strong> Because <code>index.html</code> and <code>learn.html</code> are static files (HTML/CSS/JS + SVG/STL assets), GitHub Pages serves them directly from its global CDN whenever a commit lands on <code>main</code>—zero backend servers to maintain.',
+  '<strong>2. DNS Resolution (Name → IP):</strong> When you type <code>hoophoist.com</code>, your device queries a DNS resolver. The domain registrar returns four apex <code>A</code> records (<code>185.199.108.153</code> – <code>185.199.111.153</code>) pointing to GitHub Pages, and a <code>CNAME</code> record routes <code>www</code> to <code>eldoon.github.io</code>. The repo\'s <code>CNAME</code> file tells GitHub which repository owns that hostname.',
+  '<strong>3. SSL / TLS Certificate &amp; Handshake:</strong> Once DNS points to GitHub Pages, GitHub automatically requests a free <strong>Let\'s Encrypt</strong> X.509 TLS certificate proving ownership of <code>hoophoist.com</code>. When your browser connects on port <code>443</code>, it verifies that certificate and establishes an encrypted channel—with <em>Enforce HTTPS</em> redirecting any <code>http://</code> visit to <code>https://</code>.',
+  '<strong>4. Secure Context &amp; Web Bluetooth:</strong> After the encrypted page loads, the browser marks <code>https://hoophoist.com</code> as a <strong>Secure Context</strong>. That unlocks <code>navigator.bluetooth.requestDevice()</code> so coaches can pair with the ESP32 directly from Chrome or Bluefy.'
+];
+function showWebTab(idx, btn) {
+  document.getElementById('webPanel').innerHTML = WEB_TABS[idx];
+  if (btn) [...btn.parentElement.children].forEach(b => b.classList.toggle('active', b === btn));
+}
+showWebTab(0);
 
 // Interactive HT6026 Simulator (Slide 4)
 const CH_BITS = ['1111','1110','1100','1011','1010','1000','0011','0010','0000'];
