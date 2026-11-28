@@ -228,6 +228,16 @@
     padding: 9px 18px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; cursor: pointer;
   }
   .deck-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .ref-box {
+    background: rgba(15, 23, 42, 0.55); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 0.82rem;
+  }
+  .ref-box strong { color: var(--text-sec); margin-right: 4px; }
+  .ref-link {
+    text-decoration: none; color: #7dd3fc; background: rgba(56, 189, 248, 0.1);
+    border: 1px solid rgba(56, 189, 248, 0.3); padding: 4px 10px; border-radius: 999px; font-weight: 600;
+  }
+  .ref-link:hover { background: rgba(56, 189, 248, 0.22); }
   code { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 5px; font-family: monospace; font-size: 0.88em; }
 </style>
 </head>
@@ -375,6 +385,13 @@
         </div>
       </div>
     </div>
+
+    <div class="ref-box">
+      <strong>Public Learning Sources:</strong>
+      <a class="ref-link" href="https://greatscottgadgets.com/sdr/" target="_blank" rel="noopener">Great Scott Gadgets SDR Course ↗</a>
+      <a class="ref-link" href="https://hackrf.readthedocs.io/" target="_blank" rel="noopener">HackRF One Docs ↗</a>
+      <a class="ref-link" href="https://en.wikipedia.org/wiki/On%E2%80%93off_keying" target="_blank" rel="noopener">OOK Modulation Guide ↗</a>
+    </div>
   </article>
 
   <!-- SLIDE 4 -->
@@ -429,6 +446,12 @@
       <div id="simReadout" style="font-family:monospace;font-size:0.84rem;color:#38bdf8;text-align:center;">Hover over the waveform to measure time (ms) and carrier state</div>
       <div class="trit-row" id="simTrits"></div>
     </div>
+
+    <div class="ref-box">
+      <strong>Public Learning Sources:</strong>
+      <a class="ref-link" href="https://en.wikipedia.org/wiki/On%E2%80%93off_keying" target="_blank" rel="noopener">Pulse-Width &amp; OOK Encoding ↗</a>
+      <a class="ref-link" href="https://hackrf.readthedocs.io/" target="_blank" rel="noopener">RF Capture &amp; Timing Analysis ↗</a>
+    </div>
   </article>
 
   <!-- SLIDE 5 -->
@@ -476,6 +499,14 @@
       <div style="font-size:0.84rem;color:var(--text-sec);">
         An untuned jumper wire wastes RF energy as reflected power. Cutting a straight wire to <strong>λ/4 (~23.7 cm)</strong> creates resonance at 316.50 MHz for reliable full-gym range.
       </div>
+    </div>
+
+    <div class="ref-box">
+      <strong>Public Learning Sources:</strong>
+      <a class="ref-link" href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/" target="_blank" rel="noopener">Espressif ESP32 Docs ↗</a>
+      <a class="ref-link" href="https://randomnerdtutorials.com/esp32-pinout-reference-gpios/" target="_blank" rel="noopener">ESP32 GPIO &amp; SPI Pinout ↗</a>
+      <a class="ref-link" href="https://www.ti.com/product/CC1101" target="_blank" rel="noopener">TI CC1101 Datasheet ↗</a>
+      <a class="ref-link" href="https://en.wikipedia.org/wiki/Monopole_antenna" target="_blank" rel="noopener">Quarter-Wave Antenna Physics ↗</a>
     </div>
   </article>
 
@@ -533,6 +564,12 @@
         <div class="d">Encrypted pairing prevents unauthorized phones from driving gym winches (<code>IO0</code> 5s reset).</div>
       </div>
     </div>
+
+    <div class="ref-box">
+      <strong>Public Learning Sources:</strong>
+      <a class="ref-link" href="https://docs.arduino.cc/built-in-examples/digital/BlinkWithoutDelay/" target="_blank" rel="noopener">Non-Blocking millis() Guide ↗</a>
+      <a class="ref-link" href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Bluetooth_API" target="_blank" rel="noopener">MDN Web Bluetooth API ↗</a>
+    </div>
   </article>
 
   <!-- SLIDE 7 -->
@@ -579,6 +616,11 @@
         <a class="nav-link" href="pcb/goal_tender_carrier-F_SilkS.gbr" download>F_SilkS.gbr</a>
         <a class="nav-link" href="pcb/goal_tender_carrier.drl" download>Excellon .drl</a>
       </div>
+    </div>
+
+    <div class="ref-box">
+      <strong>Public Learning Sources:</strong>
+      <a class="ref-link" href="https://docs.kicad.org/" target="_blank" rel="noopener">KiCad PCB CAD Docs ↗</a>
     </div>
   </article>
 
@@ -634,6 +676,12 @@
 
     <div class="callout-green">
       <strong>Club Engineering Takeaways:</strong> Measure RF before guessing (<code>316.504 MHz</code>), respect 3.3V logic + <code>23.7 cm</code> λ/4 antenna physics, design non-blocking <code>millis()</code> firmware for instant E-STOP, and co-design PCB + enclosure dimensions from shared coordinates. <a href="index.html" style="color:#6ee7b7;font-weight:700;">Open Live Remote →</a>
+    </div>
+
+    <div class="ref-box">
+      <strong>Public Learning Sources:</strong>
+      <a class="ref-link" href="https://openscad.org/documentation.html" target="_blank" rel="noopener">OpenSCAD Documentation ↗</a>
+      <a class="ref-link" href="https://openscad.org/cheatsheet/" target="_blank" rel="noopener">OpenSCAD Cheat Sheet ↗</a>
     </div>
   </article>
 
