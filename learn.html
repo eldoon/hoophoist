@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HoopHoist Lab • Robotics Club Guide</title>
+<link rel="icon" type="image/svg+xml" href="assets/hoophoist-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a101d;
+    --surface: #131c2e;
+    --surface-2: #1b273e;
+    --border: rgba(255, 255, 255, 0.08);
+    --text: #f1f5f9;
+    --text-sec: #94a3b8;
+    --primary: #3b82f6;
+    --success: #10b981;
+    --warning: #f59e0b;
+    --error: #ef4444;
+    --purple: #a855f7;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.55; padding-bottom: 48px; }
+
+  .appbar {
+    position: sticky; top: 0; z-index: 20;
+    background: rgba(19, 28, 46, 0.94); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; }
+  .brand img { width: 32px; height: 32px; border-radius: 8px; }
+  .nav-link {
+    text-decoration: none; color: #93c5fd; font-size: 0.85rem; font-weight: 600;
+    background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.35);
+    padding: 7px 13px; border-radius: 999px;
+  }
+
+  .progress-bar-wrap {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 8px 18px; display: flex; align-items: center; gap: 12px; font-size: 0.82rem; color: var(--text-sec);
+  }
+  .p-track { flex: 1; height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .p-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #3b82f6, #10b981); transition: width 0.25s; }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 20px 16px; display: flex; flex-direction: column; gap: 20px; }
+  .hero {
+    background: linear-gradient(135deg, #131c2e, #1e293b);
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 22px;
+    display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  }
+  .hero h1 { margin: 0 0 6px; font-size: 1.55rem; }
+  .hero p { margin: 0; color: var(--text-sec); font-size: 0.95rem; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .stage-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .stage-tag {
+    display: inline-block; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em;
+    text-transform: uppercase; color: #93c5fd; background: rgba(59,130,246,0.16);
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 4px;
+  }
+  .stage-head h2 { margin: 0; font-size: 1.25rem; }
+  .check-label {
+    display: inline-flex; align-items: center; gap: 7px; font-size: 0.85rem; font-weight: 600;
+    background: var(--surface-2); padding: 7px 12px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--border);
+  }
+  .check-label input { accent-color: var(--success); width: 16px; height: 16px; }
+
+  .photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .photo-card {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
+  }
+  .photo-card img { width: 100%; height: 190px; object-fit: cover; display: block; }
+  .photo-cap { padding: 9px 11px; font-size: 0.8rem; color: var(--text-sec); }
+  .photo-cap strong { color: var(--text); display: block; margin-bottom: 2px; }
+
+  .callout {
+    background: rgba(245, 158, 11, 0.1); border-left: 4px solid var(--warning);
+    padding: 12px 14px; border-radius: 8px; font-size: 0.9rem;
+  }
+  .callout-blue {
+    background: rgba(59, 130, 246, 0.1); border-left: 4px solid var(--primary);
+    padding: 12px 14px; border-radius: 8px; font-size: 0.9rem;
+  }
+
+  /* Interactive Controls */
+  .sandbox {
+    background: #0b1220; border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .ctrl-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .pill-btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    padding: 7px 12px; border-radius: 8px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  }
+  .pill-btn.active { background: var(--warning); color: #0f172a; border-color: var(--warning); }
+  .pill-btn.up.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .pill-btn.down.active { background: var(--success); color: #fff; border-color: var(--success); }
+
+  canvas { width: 100%; height: 170px; background: #020617; border-radius: 8px; display: block; cursor: crosshair; }
+  .trit-row { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+  .trit-box {
+    padding: 6px 9px; border-radius: 8px; font-family: monospace; font-size: 0.82rem; font-weight: 700; text-align: center;
+  }
+  .t-addr { background: rgba(59,130,246,0.2); border: 1px solid rgba(59,130,246,0.5); }
+  .t-chan { background: rgba(168,85,247,0.2); border: 1px solid rgba(168,85,247,0.5); }
+  .t-dir  { background: rgba(16,185,129,0.2); border: 1px solid rgba(16,185,129,0.5); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--text-sec); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+  tr.wire-row { cursor: pointer; transition: background 0.15s; }
+  tr.wire-row:hover, tr.wire-row.active { background: rgba(59,130,246,0.14); }
+
+  .quiz-q { background: var(--surface-2); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+  .q-opt {
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    padding: 9px 12px; border-radius: 8px; text-align: left; cursor: pointer; font-size: 0.85rem;
+  }
+  .q-opt.correct { background: rgba(16,185,129,0.22); border-color: var(--success); color: #6ee7b7; }
+  .q-opt.wrong { background: rgba(239,68,68,0.22); border-color: var(--error); color: #fca5a5; }
+  code { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 5px; font-family: monospace; font-size: 0.88em; }
+</style>
+</head>
+<body>
+
+<header class="appbar">
+  <div class="brand">
+    <img src="assets/hoophoist-logo.svg" alt="HoopHoist">
+    <span>HoopHoist • Robotics Club Lab</span>
+  </div>
+  <a class="nav-link" href="index.html">Open Remote →</a>
+</header>
+
+<div class="progress-bar-wrap">
+  <span>Lab Progress: <strong id="progText">0 / 5</strong></span>
+  <div class="p-track"><div class="p-fill" id="progFill"></div></div>
+</div>
+
+<main class="container">
+  <section class="hero">
+    <div id="learnHawk" style="width:72px;height:72px;flex-shrink:0;"></div>
+    <div style="flex:1;min-width:240px;">
+      <h1>Reverse-Engineering a Gym Hoist Remote</h1>
+      <p>Work through these 5 self-paced engineering stages to learn how we captured a 1990s sub-GHz radio remote, decoded its digital signal, and rebuilt it with an ESP32, CC1101 radio, and Web Bluetooth.</p>
+    </div>
+  </section>
+
+  <!-- STAGE 1 -->
+  <section class="card">
+    <div class="stage-head">
+      <div>
+        <span class="stage-tag">Stage 1 • Teardown &amp; Safety</span>
+        <h2>Inside the Original Goal Tender Controller</h2>
+      </div>
+      <label class="check-label"><input type="checkbox" class="stage-chk" data-stage="1"> Completed</label>
+    </div>
+
+    <p>Our gym's basketball hoops take ~5 minutes of holding down a button on an older <strong>Goal Tender</strong> remote. Before building a timed replacement, we inspect both the <strong>safety rules</strong> and the <strong>hardware inside</strong>.</p>
+
+    <div class="callout">
+      <strong>Safety Engineering Check:</strong> Why do gym hoists require holding the button down ("deadman switch")? Because an operator must watch for obstacles and release immediately if something snags. Any automated timer <em>must</em> verify physical upper/lower <strong>limit switches</strong> on the winch and include an instant <strong>Emergency Stop</strong>.
+    </div>
+
+    <div class="photo-grid">
+      <div class="photo-card">
+        <img src="assets/learn/remote-front.jpg" alt="Goal Tender Front">
+        <div class="photo-cap"><strong>1. Front Panel</strong>UP/DOWN momentary switches + 1–9 rotary channel knob.</div>
+      </div>
+      <div class="photo-card">
+        <img src="assets/learn/remote-back.jpg" alt="Goal Tender Back">
+        <div class="photo-cap"><strong>2. Safety Label</strong>FCC Part 15 notice &amp; operator line-of-sight warning.</div>
+      </div>
+      <div class="photo-card">
+        <img src="assets/learn/remote-pcb.jpg" alt="Goal Tender PCB">
+        <div class="photo-cap"><strong>3. Inside the PCB</strong>9V battery, NAND logic, DIP switches, and LC RF oscillator (top right).</div>
+      </div>
+      <div class="photo-card">
+        <img src="assets/learn/ht6026-dip.jpg" alt="HT6026 Encoder">
+        <div class="photo-cap"><strong>4. The Brain: HT6026</strong>Holtek 9-trit encoder chip + 8-pin DIP switch (system address).</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 2 -->
+  <section class="card">
+    <div class="stage-head">
+      <div>
+        <span class="stage-tag">Stage 2 • RF Capture &amp; Protocol</span>
+        <h2>Decoding the 316.50 MHz Signal</h2>
+      </div>
+      <label class="check-label"><input type="checkbox" class="stage-chk" data-stage="2"> Completed</label>
+    </div>
+
+    <div class="photo-grid" style="grid-template-columns: minmax(220px, 320px) 1fr; align-items: center;">
+      <div class="photo-card">
+        <img src="assets/learn/hackrf-capture.jpg" alt="HackRF Capture">
+        <div class="photo-cap"><strong>HackRF One Capture</strong>Swept 15–1000 MHz to locate the exact carrier at <code>316.504 MHz</code>.</div>
+      </div>
+      <div>
+        <p>Using a <strong>HackRF One</strong> software-defined radio (SDR), we compared a baseline noise scan against holding <strong>UP</strong> and found an <strong>OOK (On-Off Keying)</strong> spike at <code>316.50 MHz</code>.</p>
+        <p>The <code>HT6026</code> sends <strong>18 pulses</strong> (9 <em>trinary</em> digits: <code>0</code>, <code>1</code>, or <code>F</code>) followed by a <code>28.66 ms</code> sync gap:</p>
+        <ul>
+          <li><strong>Short pulse (<code>0</code>):</strong> <code>622 µs</code> ON, <code>4070 µs</code> OFF</li>
+          <li><strong>Long pulse (<code>1</code>):</strong> <code>4140 µs</code> ON, <code>550 µs</code> OFF</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sandbox">
+      <strong>Interactive HT6026 Waveform Sandbox</strong>
+      <div class="ctrl-row">
+        <span style="font-size:0.85rem;color:var(--text-sec);">Channel:</span>
+        <div id="simChBtns" class="ctrl-row"></div>
+      </div>
+      <div class="ctrl-row">
+        <span style="font-size:0.85rem;color:var(--text-sec);">Direction:</span>
+        <button class="pill-btn up active" id="simUp" onclick="setSimDir('UP')">▲ UP (11)</button>
+        <button class="pill-btn down" id="simDown" onclick="setSimDir('DOWN')">▼ DOWN (10)</button>
+        <span style="font-size:0.85rem;color:var(--text-sec);margin-left:8px;">Example DIP Address:</span>
+        <button class="pill-btn" id="simDipBtn" onclick="toggleSimDip()">000000 (Demo)</button>
+      </div>
+      <canvas id="simCanvas" width="840" height="170"></canvas>
+      <div id="simReadout" style="font-family:monospace;font-size:0.84rem;color:#38bdf8;text-align:center;">Hover over the waveform to measure time (ms) and pulse state</div>
+      <div class="trit-row" id="simTrits"></div>
+    </div>
+  </section>
+
+  <!-- STAGE 3 -->
+  <section class="card">
+    <div class="stage-head">
+      <div>
+        <span class="stage-tag">Stage 3 • Hardware &amp; Physics</span>
+        <h2>ESP32 + CC1101 Wiring &amp; Antenna Lab</h2>
+      </div>
+      <label class="check-label"><input type="checkbox" class="stage-chk" data-stage="3"> Completed</label>
+    </div>
+
+    <div class="photo-grid" style="grid-template-columns: minmax(220px, 320px) 1fr; align-items: start;">
+      <div class="photo-card">
+        <img src="assets/learn/esp32-breadboard.jpg" alt="ESP32 Breadboard">
+        <div class="photo-cap"><strong>38-Pin ESP32 Prototype</strong>Wired to the CC1101 over SPI + 3 momentary buttons to GND.</div>
+      </div>
+      <div>
+        <div class="callout-blue" style="margin-bottom:12px;">
+          <strong>3.3V Logic Rule:</strong> The CC1101 is strictly <strong>3.3V</strong>. A 5V Arduino Nano would damage it without level shifters, while the ESP32 uses 3.3V natively.
+        </div>
+        <table>
+          <thead><tr><th>CC1101 Pin</th><th>ESP32 Pin</th><th>Role (Click a row)</th></tr></thead>
+          <tbody id="wireTable">
+            <tr class="wire-row" data-desc="Power (3.3V ONLY — never connect to 5V/VIN!)."><td>VCC</td><td><code>3V3</code></td><td>Power</td></tr>
+            <tr class="wire-row" data-desc="Common ground reference shared with the buttons."><td>GND</td><td><code>GND</code></td><td>Ground</td></tr>
+            <tr class="wire-row" data-desc="Direct RF carrier toggle pin! ESP32 pulses this HIGH/LOW in microseconds to generate OOK."><td>GDO0</td><td><code>P4</code></td><td>TX Modulation</td></tr>
+            <tr class="wire-row" data-desc="SPI Chip Select — pulled LOW when configuring registers."><td>CSN</td><td><code>P5</code></td><td>SPI Select</td></tr>
+            <tr class="wire-row" data-desc="SPI Clock (VSPI)."><td>SCK</td><td><code>P18</code></td><td>SPI Clock</td></tr>
+            <tr class="wire-row" data-desc="SPI Data from CC1101 back to ESP32 (used to verify chip VERSION 0x14)."><td>MISO</td><td><code>P19</code></td><td>SPI MISO</td></tr>
+            <tr class="wire-row" data-desc="SPI Data from ESP32 to CC1101 (sets frequency 316.50 MHz &amp; OOK mode)."><td>MOSI</td><td><code>P23</code></td><td>SPI MOSI</td></tr>
+          </tbody>
+        </table>
+        <div id="wireDesc" style="margin-top:8px;font-size:0.86rem;color:#93c5fd;">Click any pin row above to inspect its role.</div>
+      </div>
+    </div>
+
+    <div class="sandbox">
+      <strong>Quarter-Wave Antenna Calculator ($\lambda/4 = c / (4f)$)</strong>
+      <div class="ctrl-row">
+        <label for="freqIn" style="font-size:0.88rem;">Frequency (MHz):</label>
+        <input type="number" id="freqIn" value="316.50" step="0.01" min="50" max="2500" oninput="calcAntenna()" style="width:100px;padding:7px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:700;">
+        <span id="antOut" style="font-family:monospace;color:var(--success);font-weight:700;"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 4 -->
+  <section class="card">
+    <div class="stage-head">
+      <div>
+        <span class="stage-tag">Stage 4 • Firmware &amp; Security</span>
+        <h2>Non-Blocking Timers &amp; Encrypted BLE</h2>
+      </div>
+      <label class="check-label"><input type="checkbox" class="stage-chk" data-stage="4"> Completed</label>
+    </div>
+    <ul>
+      <li><strong>Why not <code>delay(300000)</code>?</strong> A 5-minute <code>delay()</code> freezes the CPU so <strong>E-STOP</strong> wouldn't work! Instead, <code>loop()</code> checks <code>millis() - stateStartTimeMs</code> every <code>113 ms</code> frame so physical buttons and Bluetooth commands stay instant.</li>
+      <li><strong>BLE GATT Services:</strong> Three characteristics handle commands (<code>CMD</code>), live countdown notifications (<code>STATUS</code>), and shared hoop names stored in ESP32 NVS flash (<code>NAMES</code>).</li>
+      <li><strong>Link-Layer Security:</strong> Uses BLE Secure Connections with a 6-digit MITM passkey (default <code>000000</code>, resettable via a 5-second hold on <code>IO0</code>).</li>
+    </ul>
+  </section>
+
+  <!-- STAGE 5 -->
+  <section class="card">
+    <div class="stage-head">
+      <div>
+        <span class="stage-tag">Stage 5 • Manufacturing &amp; Self-Check</span>
+        <h2>Single-Sided PCB, 3D Case &amp; Final Quiz</h2>
+      </div>
+      <label class="check-label"><input type="checkbox" class="stage-chk" data-stage="5"> Completed</label>
+    </div>
+    <p>Because all traces route on <strong>one bottom copper layer</strong> with zero crossings, the carrier PCB can be CNC-milled on a Carvera or laser-etched + chemically etched at home, then dropped into a multi-color 3D-printed case with `16 mm` panel buttons.</p>
+
+    <div id="quizBox" style="display:flex;flex-direction:column;gap:12px;"></div>
+    <div id="quizScore" style="font-weight:700;color:var(--warning);"></div>
+  </section>
+</main>
+
+<script src="assets/redhawk-rig-data.js"></script>
+<script src="assets/redhawk-avatar.js"></script>
+<script>
+if (window.mountRedhawk) window.mountRedhawk(document.getElementById('learnHawk'), 72);
+
+// Progress tracking
+const chks = document.querySelectorAll('.stage-chk');
+function updateProgress() {
+  const saved = [];
+  let done = 0;
+  chks.forEach(c => {
+    if (c.checked) { done++; saved.push(c.dataset.stage); }
+  });
+  localStorage.setItem('hh_learn_done', JSON.stringify(saved));
+  document.getElementById('progText').textContent = `${done} / ${chks.length}`;
+  document.getElementById('progFill').style.width = `${(done / chks.length) * 100}%`;
+}
+try {
+  const prev = JSON.parse(localStorage.getItem('hh_learn_done') || '[]');
+  chks.forEach(c => { if (prev.includes(c.dataset.stage)) c.checked = true; });
+} catch (_) {}
+chks.forEach(c => c.addEventListener('change', updateProgress));
+updateProgress();
+
+// Interactive HT6026 Simulator
+const CH_BITS = ['1111','1110','1100','1011','1010','1000','0011','0010','0000'];
+let simCh = 1, simDir = 'UP', simDip = '000000';
+
+const chWrap = document.getElementById('simChBtns');
+for (let i = 1; i <= 9; i++) {
+  const b = document.createElement('button');
+  b.className = 'pill-btn' + (i === 1 ? ' active' : '');
+  b.textContent = i;
+  b.onclick = () => {
+    simCh = i;
+    [...chWrap.children].forEach((el, idx) => el.classList.toggle('active', idx + 1 === i));
+    renderSim();
+  };
+  chWrap.appendChild(b);
+}
+
+function setSimDir(d) {
+  simDir = d;
+  document.getElementById('simUp').classList.toggle('active', d === 'UP');
+  document.getElementById('simDown').classList.toggle('active', d === 'DOWN');
+  renderSim();
+}
+
+function toggleSimDip() {
+  simDip = simDip === '000000' ? '10F10F' : '000000';
+  document.getElementById('simDipBtn').textContent = `${simDip} (Demo)`;
+  renderSim();
+}
+
+const TRIT_MAP = { '0': '00', '1': '11', 'F': '10' };
+let simPoints = [];
+
+function renderSim(hoverX = -1) {
+  const addrBits = simDip.split('').map(t => TRIT_MAP[t]).join('');
+  const chBits = CH_BITS[simCh - 1];
+  const dirBits = simDir === 'UP' ? '11' : '10';
+  const bits = addrBits + chBits + dirBits;
+
+  // Build trits display
+  const tritEl = document.getElementById('simTrits');
+  tritEl.innerHTML = '';
+  for (let i = 0; i < 9; i++) {
+    const pair = bits.slice(i * 2, i * 2 + 2);
+    const trit = pair === '00' ? '0' : pair === '11' ? '1' : 'F';
+    const cls = i < 6 ? 't-addr' : i < 8 ? 't-chan' : 't-dir';
+    const role = i < 6 ? `A${i+1}` : i < 8 ? `C${i-5}` : 'DIR';
+    const box = document.createElement('div');
+    box.className = `trit-box ${cls}`;
+    box.innerHTML = `${role}: ${trit}<br><small>${pair}</small>`;
+    tritEl.appendChild(box);
+  }
+
+  // Build waveform timeline (~113ms total, 100us per sample = 1130 samples)
+  simPoints = [];
+  for (let s = 0; s < 30; s++) simPoints.push(0); // 3ms pre-gap
+  for (let i = 0; i < 18; i++) {
+    const isOne = bits[i] === '1';
+    const hi = isOne ? 41 : 6;
+    const lo = (i === 17) ? 286 : (isOne ? 6 : 41);
+    for (let k = 0; k < hi; k++) simPoints.push(1);
+    for (let k = 0; k < lo; k++) simPoints.push(0);
+  }
+
+  const c = document.getElementById('simCanvas');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 1;
+  ctx.fillStyle = '#64748b'; ctx.font = '11px monospace';
+  for (let ms = 0; ms <= 110; ms += 10) {
+    const x = ((ms * 10) / simPoints.length) * W;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+    ctx.fillText(ms + 'ms', x + 3, 14);
+  }
+
+  ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+  ctx.beginPath();
+  for (let i = 0; i < simPoints.length; i++) {
+    const x = (i / (simPoints.length - 1)) * W;
+    const y = simPoints[i] ? 32 : H - 22;
+    if (i === 0) ctx.moveTo(x, y);
+    else {
+      const prevY = simPoints[i - 1] ? 32 : H - 22;
+      if (prevY !== y) ctx.lineTo(x, prevY);
+      ctx.lineTo(x, y);
+    }
+  }
+  ctx.stroke();
+
+  if (hoverX >= 0) {
+    ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(hoverX, 0); ctx.lineTo(hoverX, H); ctx.stroke();
+  }
+}
+
+document.getElementById('simCanvas').addEventListener('mousemove', e => {
+  const c = e.target;
+  const rect = c.getBoundingClientRect();
+  const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+  const idx = Math.round(frac * (simPoints.length - 1));
+  const ms = (idx * 0.1).toFixed(1);
+  document.getElementById('simReadout').textContent =
+    `Time: ${ms} ms | Carrier: ${simPoints[idx] ? 'ON (HIGH)' : 'OFF (LOW)'}`;
+  renderSim(frac * c.width);
+});
+renderSim();
+
+// Wiring table click
+document.querySelectorAll('.wire-row').forEach(r => {
+  r.addEventListener('click', () => {
+    document.querySelectorAll('.wire-row').forEach(x => x.classList.remove('active'));
+    r.classList.add('active');
+    document.getElementById('wireDesc').textContent = r.dataset.desc;
+  });
+});
+
+// Antenna calculator
+function calcAntenna() {
+  const f = parseFloat(document.getElementById('freqIn').value) || 316.5;
+  const cm = (300 / (4 * f)) * 100;
+  const inches = cm / 2.54;
+  document.getElementById('antOut').textContent = `λ/4 = ${cm.toFixed(1)} cm (${inches.toFixed(2)} in)`;
+}
+calcAntenna();
+
+// Self-check Quiz
+const QUIZ = [
+  {
+    q: '1. Why did we choose an ESP32 over an Arduino Nano (5V) for the CC1101 radio?',
+    opts: ['CC1101 requires 3.3V logic natively', 'Arduino Nano cannot blink LEDs', 'ESP32 has a 9V battery slot'],
+    ans: 0
+  },
+  {
+    q: '2. Which CC1101 pin toggles the 316.50 MHz carrier ON and OFF in microseconds?',
+    opts: ['MISO (P19)', 'GDO0 (P4)', '3V3'],
+    ans: 1
+  },
+  {
+    q: '3. Why does the firmware avoid delay(300000) for a 5-minute run?',
+    opts: ['It would freeze the CPU and block Emergency Stop', 'ESP32 cannot count past 60 seconds', 'Bluetooth disconnects after 10 seconds'],
+    ans: 0
+  },
+  {
+    q: '4. What is the ideal quarter-wave antenna length at 316.50 MHz?',
+    opts: ['~2.4 cm (1 in)', '~23.7 cm (9.3 in)', '~100 cm (39 in)'],
+    ans: 1
+  }
+];
+const qBox = document.getElementById('quizBox');
+const qState = new Array(QUIZ.length).fill(false);
+QUIZ.forEach((item, qi) => {
+  const div = document.createElement('div');
+  div.className = 'quiz-q';
+  div.innerHTML = `<strong>${item.q}</strong>`;
+  const opts = document.createElement('div');
+  opts.className = 'quiz-opts';
+  item.opts.forEach((o, oi) => {
+    const b = document.createElement('button');
+    b.className = 'q-opt';
+    b.textContent = o;
+    b.onclick = () => {
+      [...opts.children].forEach(x => x.classList.remove('correct', 'wrong'));
+      if (oi === item.ans) { b.classList.add('correct'); qState[qi] = true; }
+      else { b.classList.add('wrong'); qState[qi] = false; }
+      const score = qState.filter(Boolean).length;
+      document.getElementById('quizScore').textContent = `Quiz Score: ${score} / ${QUIZ.length}`;
+    };
+    opts.appendChild(b);
+  });
+  div.appendChild(opts);
+  qBox.appendChild(div);
+});
+</script>
+</body>
+</html>

@@ -7,6 +7,7 @@
 An **ESP32 + CC1101** Sub-GHz controller with a **Web Bluetooth** interface (`index.html`) and physical button support for automating timed raises/lowers on 316.50 MHz Goal Tender basketball hoop systems.
 
 - **Live Web Bluetooth App:** https://hoophoist.com
+- **Robotics Club Self-Serve Lab:** https://hoophoist.com/learn.html
   *(Works in Chrome on macOS/Android, or the Bluefy browser on iOS/iPadOS.)*
 
 ---
