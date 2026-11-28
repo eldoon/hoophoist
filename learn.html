@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HoopHoist Lab • Robotics Club Guide</title>
+<title>HoopHoist • Engineering Presentation &amp; Lab</title>
 <link rel="icon" type="image/svg+xml" href="assets/hoophoist-logo.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,63 +24,77 @@
     --radius: 16px;
   }
   * { box-sizing: border-box; font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif; }
-  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.55; padding-bottom: 48px; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.6; padding-bottom: 64px; }
 
   .appbar {
-    position: sticky; top: 0; z-index: 20;
-    background: rgba(19, 28, 46, 0.94); backdrop-filter: blur(12px);
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(19, 28, 46, 0.95); backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--border);
     padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; }
   .brand img { width: 32px; height: 32px; border-radius: 8px; }
-  .nav-link {
-    text-decoration: none; color: #93c5fd; font-size: 0.85rem; font-weight: 600;
+  .appbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .nav-link, .mode-btn {
+    text-decoration: none; color: #93c5fd; font-size: 0.84rem; font-weight: 600;
     background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.35);
-    padding: 7px 13px; border-radius: 999px;
+    padding: 7px 13px; border-radius: 999px; cursor: pointer;
   }
+  .mode-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
-  .progress-bar-wrap {
+  /* Deck Navigation Bar */
+  .deck-bar {
     background: var(--surface); border-bottom: 1px solid var(--border);
-    padding: 8px 18px; display: flex; align-items: center; gap: 12px; font-size: 0.82rem; color: var(--text-sec);
+    padding: 10px 18px; display: flex; flex-direction: column; gap: 8px;
   }
-  .p-track { flex: 1; height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
-  .p-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #3b82f6, #10b981); transition: width 0.25s; }
+  .deck-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    font-size: 0.84rem; color: var(--text-sec);
+  }
+  .p-track { flex: 1; min-width: 120px; height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+  .p-fill { height: 100%; width: 14%; background: linear-gradient(90deg, #3b82f6, #10b981); transition: width 0.25s; }
+  .slide-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+  .slide-pill {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text-sec);
+    padding: 6px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
+    white-space: nowrap; cursor: pointer; transition: all 0.15s;
+  }
+  .slide-pill:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+  .slide-pill.active { background: rgba(59,130,246,0.22); color: #93c5fd; border-color: rgba(59,130,246,0.6); }
 
-  .container { max-width: 900px; margin: 0 auto; padding: 20px 16px; display: flex; flex-direction: column; gap: 20px; }
+  .container { max-width: 960px; margin: 0 auto; padding: 20px 16px; display: flex; flex-direction: column; gap: 22px; }
   .hero {
     background: linear-gradient(135deg, #131c2e, #1e293b);
-    border: 1px solid var(--border); border-radius: var(--radius); padding: 22px;
+    border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px;
     display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
   }
-  .hero h1 { margin: 0 0 6px; font-size: 1.55rem; }
-  .hero p { margin: 0; color: var(--text-sec); font-size: 0.95rem; }
+  .hero h1 { margin: 0 0 6px; font-size: 1.5rem; }
+  .hero p { margin: 0; color: var(--text-sec); font-size: 0.94rem; }
 
-  .card {
+  .slide {
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 20px; display: flex; flex-direction: column; gap: 14px;
+    padding: 24px; display: none; flex-direction: column; gap: 16px;
   }
-  .stage-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-  .stage-tag {
+  .slide.active { display: flex; }
+  body.show-all .slide { display: flex; }
+
+  .slide-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  .slide-tag {
     display: inline-block; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em;
     text-transform: uppercase; color: #93c5fd; background: rgba(59,130,246,0.16);
-    padding: 4px 10px; border-radius: 999px; margin-bottom: 4px;
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 6px;
   }
-  .stage-head h2 { margin: 0; font-size: 1.25rem; }
-  .check-label {
-    display: inline-flex; align-items: center; gap: 7px; font-size: 0.85rem; font-weight: 600;
-    background: var(--surface-2); padding: 7px 12px; border-radius: 999px; cursor: pointer;
-    border: 1px solid var(--border);
-  }
-  .check-label input { accent-color: var(--success); width: 16px; height: 16px; }
+  .slide-head h2 { margin: 0; font-size: 1.35rem; }
+  .slide-sub { margin: 4px 0 0; color: var(--text-sec); font-size: 0.92rem; }
 
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; align-items: start; }
   .photo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
   .photo-card {
     background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden;
   }
-  .photo-card img { width: 100%; height: 190px; object-fit: cover; display: block; }
-  .photo-cap { padding: 9px 11px; font-size: 0.8rem; color: var(--text-sec); }
-  .photo-cap strong { color: var(--text); display: block; margin-bottom: 2px; }
+  .photo-card img { width: 100%; height: 200px; object-fit: cover; display: block; }
+  .photo-cap { padding: 10px 12px; font-size: 0.82rem; color: var(--text-sec); }
+  .photo-cap strong { color: var(--text); display: block; margin-bottom: 3px; }
 
   .callout {
     background: rgba(245, 158, 11, 0.1); border-left: 4px solid var(--warning);
@@ -90,10 +104,21 @@
     background: rgba(59, 130, 246, 0.1); border-left: 4px solid var(--primary);
     padding: 12px 14px; border-radius: 8px; font-size: 0.9rem;
   }
+  .callout-green {
+    background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success);
+    padding: 12px 14px; border-radius: 8px; font-size: 0.9rem;
+  }
 
-  /* Interactive Controls */
+  .spec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .spec-box {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+  }
+  .spec-box .k { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-sec); }
+  .spec-box .v { font-size: 1.05rem; font-weight: 800; color: #f8fafc; margin-top: 2px; }
+  .spec-box .d { font-size: 0.8rem; color: var(--text-sec); margin-top: 4px; }
+
   .sandbox {
-    background: #0b1220; border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    background: #0b1220; border: 1px solid var(--border); border-radius: 12px; padding: 16px;
     display: flex; flex-direction: column; gap: 12px;
   }
   .ctrl-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
@@ -105,10 +130,10 @@
   .pill-btn.up.active { background: var(--primary); color: #fff; border-color: var(--primary); }
   .pill-btn.down.active { background: var(--success); color: #fff; border-color: var(--success); }
 
-  canvas { width: 100%; height: 170px; background: #020617; border-radius: 8px; display: block; cursor: crosshair; }
-  .trit-row { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+  canvas { width: 100%; height: 175px; background: #020617; border-radius: 8px; display: block; cursor: crosshair; }
+  .trit-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
   .trit-box {
-    padding: 6px 9px; border-radius: 8px; font-family: monospace; font-size: 0.82rem; font-weight: 700; text-align: center;
+    padding: 6px 10px; border-radius: 8px; font-family: monospace; font-size: 0.82rem; font-weight: 700; text-align: center;
   }
   .t-addr { background: rgba(59,130,246,0.2); border: 1px solid rgba(59,130,246,0.5); }
   .t-chan { background: rgba(168,85,247,0.2); border: 1px solid rgba(168,85,247,0.5); }
@@ -120,14 +145,25 @@
   tr.wire-row { cursor: pointer; transition: background 0.15s; }
   tr.wire-row:hover, tr.wire-row.active { background: rgba(59,130,246,0.14); }
 
-  .quiz-q { background: var(--surface-2); border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
-  .quiz-opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
-  .q-opt {
-    border: 1px solid var(--border); background: var(--bg); color: var(--text);
-    padding: 9px 12px; border-radius: 8px; text-align: left; cursor: pointer; font-size: 0.85rem;
+  .tab-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tab-btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text-sec);
+    padding: 7px 13px; border-radius: 8px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
   }
-  .q-opt.correct { background: rgba(16,185,129,0.22); border-color: var(--success); color: #6ee7b7; }
-  .q-opt.wrong { background: rgba(239,68,68,0.22); border-color: var(--error); color: #fca5a5; }
+  .tab-btn.active { background: rgba(59,130,246,0.22); color: #93c5fd; border-color: rgba(59,130,246,0.6); }
+  .tab-panel { background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 14px; font-size: 0.9rem; }
+
+  .deck-footer {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 14px 18px;
+  }
+  body.show-all .deck-footer { display: none; }
+  .deck-nav-btn {
+    border: 1px solid rgba(59,130,246,0.45); background: rgba(59,130,246,0.18); color: #f8fafc;
+    padding: 9px 18px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+  }
+  .deck-nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
   code { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 5px; font-family: monospace; font-size: 0.88em; }
 </style>
 </head>
@@ -136,88 +172,184 @@
 <header class="appbar">
   <div class="brand">
     <img src="assets/hoophoist-logo.svg" alt="HoopHoist">
-    <span>HoopHoist • Robotics Club Lab</span>
+    <span>HoopHoist • Engineering Presentation</span>
   </div>
-  <a class="nav-link" href="index.html">Open Remote →</a>
+  <div class="appbar-actions">
+    <button class="mode-btn" id="viewModeBtn" onclick="toggleViewMode()">View All Slides</button>
+    <a class="nav-link" href="index.html">Open Remote →</a>
+  </div>
 </header>
 
-<div class="progress-bar-wrap">
-  <span>Lab Progress: <strong id="progText">0 / 5</strong></span>
-  <div class="p-track"><div class="p-fill" id="progFill"></div></div>
+<div class="deck-bar">
+  <div class="deck-top">
+    <span id="slideCounter"><strong>Slide 1 of 7</strong> • Overview &amp; Safety</span>
+    <div class="p-track"><div class="p-fill" id="deckFill"></div></div>
+    <span style="font-size:0.78rem;">Tip: Use <code>←</code> / <code>→</code> keys to step</span>
+  </div>
+  <div class="slide-pills" id="slidePills"></div>
 </div>
 
 <main class="container">
   <section class="hero">
-    <div id="learnHawk" style="width:72px;height:72px;flex-shrink:0;"></div>
+    <div id="learnHawk" style="width:70px;height:70px;flex-shrink:0;"></div>
     <div style="flex:1;min-width:240px;">
       <h1>Reverse-Engineering a Gym Hoist Remote</h1>
-      <p>Work through these 5 self-paced engineering stages to learn how we captured a 1990s sub-GHz radio remote, decoded its digital signal, and rebuilt it with an ESP32, CC1101 radio, and Web Bluetooth.</p>
+      <p>An in-depth engineering walkthrough for the robotics club: from inspecting a 1990s sub-GHz controller and capturing its RF carrier, to decoding trinary pulse frames and building a safe ESP32 + CC1101 + Web Bluetooth replacement.</p>
     </div>
   </section>
 
-  <!-- STAGE 1 -->
-  <section class="card">
-    <div class="stage-head">
+  <!-- SLIDE 1 -->
+  <article class="slide active" data-title="1. Problem &amp; Safety">
+    <div class="slide-head">
       <div>
-        <span class="stage-tag">Stage 1 • Teardown &amp; Safety</span>
-        <h2>Inside the Original Goal Tender Controller</h2>
+        <span class="slide-tag">Slide 01 • Context &amp; Safety Engineering</span>
+        <h2>The Problem &amp; Deadman Switch Safety</h2>
+        <p class="slide-sub">Why replacing an industrial gym controller starts with mechanical and electrical safety rules.</p>
       </div>
-      <label class="check-label"><input type="checkbox" class="stage-chk" data-stage="1"> Completed</label>
     </div>
 
-    <p>Our gym's basketball hoops take ~5 minutes of holding down a button on an older <strong>Goal Tender</strong> remote. Before building a timed replacement, we inspect both the <strong>safety rules</strong> and the <strong>hardware inside</strong>.</p>
+    <div class="spec-grid">
+      <div class="spec-box">
+        <div class="k">Original Workflow</div>
+        <div class="v">~5 Minutes / Hoop</div>
+        <div class="d">Coaches must stand holding a momentary toggle switch while each winch crawls up or down.</div>
+      </div>
+      <div class="spec-box">
+        <div class="k">Legacy Hardware</div>
+        <div class="v">Goal Tender (1999)</div>
+        <div class="d">9V battery transmitter with 1–9 rotary selector and mechanical UP/DOWN buttons.</div>
+      </div>
+      <div class="spec-box">
+        <div class="k">Modern Goal</div>
+        <div class="v">ESP32 + Web BLE</div>
+        <div class="d">Timed hoist runs from a phone/tablet or physical box buttons with instant E-STOP.</div>
+      </div>
+    </div>
 
     <div class="callout">
-      <strong>Safety Engineering Check:</strong> Why do gym hoists require holding the button down ("deadman switch")? Because an operator must watch for obstacles and release immediately if something snags. Any automated timer <em>must</em> verify physical upper/lower <strong>limit switches</strong> on the winch and include an instant <strong>Emergency Stop</strong>.
+      <strong>Why did the factory remote use a "deadman switch"?</strong>
+      The back label warns that the operator must stand in full view of the hoop during travel. Holding the switch ensures that if a cable snags or someone walks underneath, releasing the button immediately cuts power. Any timed replacement <em>must</em> rely on verified mechanical <strong>upper/lower limit switches</strong> on the winch and provide an instant, high-priority <strong>Emergency Stop</strong>.
     </div>
 
     <div class="photo-grid">
       <div class="photo-card">
         <img src="assets/learn/remote-front.jpg" alt="Goal Tender Front">
-        <div class="photo-cap"><strong>1. Front Panel</strong>UP/DOWN momentary switches + 1–9 rotary channel knob.</div>
+        <div class="photo-cap"><strong>Front Operator Panel</strong>Momentary UP/DOWN buttons on the right and a 1–9 rotary channel knob on the bottom left.</div>
       </div>
       <div class="photo-card">
         <img src="assets/learn/remote-back.jpg" alt="Goal Tender Back">
-        <div class="photo-cap"><strong>2. Safety Label</strong>FCC Part 15 notice &amp; operator line-of-sight warning.</div>
+        <div class="photo-cap"><strong>Safety &amp; FCC Part 15 Label</strong>Inspection checklist for cables/pulleys and line-of-sight RF operating rules.</div>
       </div>
+    </div>
+  </article>
+
+  <!-- SLIDE 2 -->
+  <article class="slide" data-title="2. Hardware Teardown">
+    <div class="slide-head">
+      <div>
+        <span class="slide-tag">Slide 02 • Hardware Teardown</span>
+        <h2>Inside the 1999 Goal Tender PCB</h2>
+        <p class="slide-sub">Tracing how a 9V battery, diode matrix, NAND logic, and an encoder chip create an RF command.</p>
+      </div>
+    </div>
+
+    <div class="photo-grid">
       <div class="photo-card">
         <img src="assets/learn/remote-pcb.jpg" alt="Goal Tender PCB">
-        <div class="photo-cap"><strong>3. Inside the PCB</strong>9V battery, NAND logic, DIP switches, and LC RF oscillator (top right).</div>
+        <div class="photo-cap"><strong>Full PCB Layout (Copyright 1999)</strong>9V battery (left), dual <code>CD4023BE</code> NAND ICs (middle-left), blue DIP switch, <code>HT6026</code> encoder, and LC RF stage (right).</div>
       </div>
       <div class="photo-card">
-        <img src="assets/learn/ht6026-dip.jpg" alt="HT6026 Encoder">
-        <div class="photo-cap"><strong>4. The Brain: HT6026</strong>Holtek 9-trit encoder chip + 8-pin DIP switch (system address).</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- STAGE 2 -->
-  <section class="card">
-    <div class="stage-head">
-      <div>
-        <span class="stage-tag">Stage 2 • RF Capture &amp; Protocol</span>
-        <h2>Decoding the 316.50 MHz Signal</h2>
-      </div>
-      <label class="check-label"><input type="checkbox" class="stage-chk" data-stage="2"> Completed</label>
-    </div>
-
-    <div class="photo-grid" style="grid-template-columns: minmax(220px, 320px) 1fr; align-items: center;">
-      <div class="photo-card">
-        <img src="assets/learn/hackrf-capture.jpg" alt="HackRF Capture">
-        <div class="photo-cap"><strong>HackRF One Capture</strong>Swept 15–1000 MHz to locate the exact carrier at <code>316.504 MHz</code>.</div>
-      </div>
-      <div>
-        <p>Using a <strong>HackRF One</strong> software-defined radio (SDR), we compared a baseline noise scan against holding <strong>UP</strong> and found an <strong>OOK (On-Off Keying)</strong> spike at <code>316.50 MHz</code>.</p>
-        <p>The <code>HT6026</code> sends <strong>18 pulses</strong> (9 <em>trinary</em> digits: <code>0</code>, <code>1</code>, or <code>F</code>) followed by a <code>28.66 ms</code> sync gap:</p>
-        <ul>
-          <li><strong>Short pulse (<code>0</code>):</strong> <code>622 µs</code> ON, <code>4070 µs</code> OFF</li>
-          <li><strong>Long pulse (<code>1</code>):</strong> <code>4140 µs</code> ON, <code>550 µs</code> OFF</li>
-        </ul>
+        <img src="assets/learn/ht6026-dip.jpg" alt="HT6026 Encoder and DIP">
+        <div class="photo-cap"><strong>HT6026 + 8-Pin DIP Switch</strong>The Holtek <code>HT6026</code> reads 9 trinary pins (address + channel + direction) and outputs a serial pulse stream.</div>
       </div>
     </div>
 
     <div class="sandbox">
-      <strong>Interactive HT6026 Waveform Sandbox</strong>
+      <strong>Interactive PCB Subsystem Breakdown (Select a Block)</strong>
+      <div class="tab-bar" id="pcbTabs">
+        <button class="tab-btn active" onclick="showPcbTab(0, this)">1. Rotary &amp; Diode Matrix</button>
+        <button class="tab-btn" onclick="showPcbTab(1, this)">2. CD4023BE NAND Logic</button>
+        <button class="tab-btn" onclick="showPcbTab(2, this)">3. HT6026 + DIP Switch</button>
+        <button class="tab-btn" onclick="showPcbTab(3, this)">4. Discrete LC RF Stage</button>
+      </div>
+      <div class="tab-panel" id="pcbPanel"></div>
+    </div>
+  </article>
+
+  <!-- SLIDE 3 -->
+  <article class="slide" data-title="3. RF Discovery">
+    <div class="slide-head">
+      <div>
+        <span class="slide-tag">Slide 03 • Spectrum Analysis</span>
+        <h2>Finding the Carrier at 316.504 MHz</h2>
+        <p class="slide-sub">Using a HackRF One SDR to locate the exact frequency and modulation scheme.</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="photo-card">
+        <img src="assets/learn/hackrf-capture.jpg" alt="HackRF Capture">
+        <div class="photo-cap"><strong>HackRF One Capture Setup</strong>Sweeping 15–1000 MHz while pressing UP revealed a sharp spike at <code>316.504 MHz</code>.</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <p style="margin:0;">Most hobbyist remotes sit at <code>315.00 MHz</code> or <code>433.92 MHz</code>, so guessing blindly fails. By recording a baseline noise floor and comparing it against an active button press on the <strong>HackRF One</strong>, we isolated the exact carrier at <code>316.504 MHz</code>.</p>
+        <div class="callout-blue">
+          <strong>Why is it slightly off 315 MHz?</strong>
+          The original board uses a tunable inductor/capacitor (LC) oscillator rather than a precision crystal. Over 25+ years, component tolerances drift slightly—which is why a programmable radio like the <code>CC1101</code> is ideal.
+        </div>
+        <div class="spec-grid">
+          <div class="spec-box">
+            <div class="k">Center Frequency</div>
+            <div class="v">316.504 MHz</div>
+            <div class="d">Sub-GHz ISM band</div>
+          </div>
+          <div class="spec-box">
+            <div class="k">Modulation</div>
+            <div class="v">ASK / OOK</div>
+            <div class="d">On-Off Keying (carrier turns ON/OFF)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <!-- SLIDE 4 -->
+  <article class="slide" data-title="4. HT6026 Protocol">
+    <div class="slide-head">
+      <div>
+        <span class="slide-tag">Slide 04 • Protocol Reverse-Engineering</span>
+        <h2>Decoding Trinary Logic &amp; Pulse Timing</h2>
+        <p class="slide-sub">How 9 trinary pins become 18 pulses and a 113 ms repeating radio frame.</p>
+      </div>
+    </div>
+
+    <p style="margin:0;">Unlike binary chips (only <code>0</code> or <code>1</code>), the <code>HT6026</code> uses <strong>trinary (3-state)</strong> inputs: each pin can be tied to Ground (<code>0</code>), tied to VCC (<code>1</code>), or left Floating (<code>F</code>). Each trit is transmitted as <strong>2 pulse-width bits</strong>:</p>
+
+    <div class="spec-grid">
+      <div class="spec-box">
+        <div class="k">Trit 0 → Bits 00</div>
+        <div class="v">Short + Short</div>
+        <div class="d"><code>622 µs</code> ON, <code>4070 µs</code> OFF (×2)</div>
+      </div>
+      <div class="spec-box">
+        <div class="k">Trit 1 → Bits 11</div>
+        <div class="v">Long + Long</div>
+        <div class="d"><code>4140 µs</code> ON, <code>550 µs</code> OFF (×2)</div>
+      </div>
+      <div class="spec-box">
+        <div class="k">Trit F → Bits 10</div>
+        <div class="v">Long + Short</div>
+        <div class="d">One long pulse, one short pulse</div>
+      </div>
+      <div class="spec-box">
+        <div class="k">Sync Gap</div>
+        <div class="v">28.66 ms LOW</div>
+        <div class="d">Resets receiver before next 113 ms frame</div>
+      </div>
+    </div>
+
+    <div class="sandbox">
+      <strong>Interactive HT6026 Oscilloscope (Demo Address)</strong>
       <div class="ctrl-row">
         <span style="font-size:0.85rem;color:var(--text-sec);">Channel:</span>
         <div id="simChBtns" class="ctrl-row"></div>
@@ -229,114 +361,241 @@
         <span style="font-size:0.85rem;color:var(--text-sec);margin-left:8px;">Example DIP Address:</span>
         <button class="pill-btn" id="simDipBtn" onclick="toggleSimDip()">000000 (Demo)</button>
       </div>
-      <canvas id="simCanvas" width="840" height="170"></canvas>
-      <div id="simReadout" style="font-family:monospace;font-size:0.84rem;color:#38bdf8;text-align:center;">Hover over the waveform to measure time (ms) and pulse state</div>
+      <canvas id="simCanvas" width="880" height="175"></canvas>
+      <div id="simReadout" style="font-family:monospace;font-size:0.84rem;color:#38bdf8;text-align:center;">Hover over the waveform to measure time (ms) and carrier state</div>
       <div class="trit-row" id="simTrits"></div>
     </div>
-  </section>
+  </article>
 
-  <!-- STAGE 3 -->
-  <section class="card">
-    <div class="stage-head">
+  <!-- SLIDE 5 -->
+  <article class="slide" data-title="5. ESP32 + CC1101">
+    <div class="slide-head">
       <div>
-        <span class="stage-tag">Stage 3 • Hardware &amp; Physics</span>
+        <span class="slide-tag">Slide 05 • Modern Hardware &amp; RF Physics</span>
         <h2>ESP32 + CC1101 Wiring &amp; Antenna Lab</h2>
+        <p class="slide-sub">Replacing the 1999 encoder and LC stage with an SPI-controlled transceiver and tuned antenna.</p>
       </div>
-      <label class="check-label"><input type="checkbox" class="stage-chk" data-stage="3"> Completed</label>
     </div>
 
-    <div class="photo-grid" style="grid-template-columns: minmax(220px, 320px) 1fr; align-items: start;">
+    <div class="two-col">
       <div class="photo-card">
         <img src="assets/learn/esp32-breadboard.jpg" alt="ESP32 Breadboard">
-        <div class="photo-cap"><strong>38-Pin ESP32 Prototype</strong>Wired to the CC1101 over SPI + 3 momentary buttons to GND.</div>
+        <div class="photo-cap"><strong>38-Pin ESP32 Breadboard Prototype</strong>Connected to the CC1101 over VSPI + <code>GDO0</code> for direct OOK bit-banging and 3 local control buttons.</div>
       </div>
       <div>
         <div class="callout-blue" style="margin-bottom:12px;">
-          <strong>3.3V Logic Rule:</strong> The CC1101 is strictly <strong>3.3V</strong>. A 5V Arduino Nano would damage it without level shifters, while the ESP32 uses 3.3V natively.
+          <strong>3.3V Logic Rule:</strong> The CC1101 operates strictly at <strong>3.3V</strong>. Connecting a 5V Arduino without level shifters damages the radio, whereas the ESP32 is natively 3.3V and includes Bluetooth Low Energy.
         </div>
         <table>
           <thead><tr><th>CC1101 Pin</th><th>ESP32 Pin</th><th>Role (Click a row)</th></tr></thead>
           <tbody id="wireTable">
-            <tr class="wire-row" data-desc="Power (3.3V ONLY — never connect to 5V/VIN!)."><td>VCC</td><td><code>3V3</code></td><td>Power</td></tr>
-            <tr class="wire-row" data-desc="Common ground reference shared with the buttons."><td>GND</td><td><code>GND</code></td><td>Ground</td></tr>
+            <tr class="wire-row active" data-desc="Power (3.3V ONLY — never connect to 5V/VIN!)."><td>VCC</td><td><code>3V3</code></td><td>Power</td></tr>
+            <tr class="wire-row" data-desc="Common ground reference shared with the buttons and power supply."><td>GND</td><td><code>GND</code></td><td>Ground</td></tr>
             <tr class="wire-row" data-desc="Direct RF carrier toggle pin! ESP32 pulses this HIGH/LOW in microseconds to generate OOK."><td>GDO0</td><td><code>P4</code></td><td>TX Modulation</td></tr>
-            <tr class="wire-row" data-desc="SPI Chip Select — pulled LOW when configuring registers."><td>CSN</td><td><code>P5</code></td><td>SPI Select</td></tr>
-            <tr class="wire-row" data-desc="SPI Clock (VSPI)."><td>SCK</td><td><code>P18</code></td><td>SPI Clock</td></tr>
-            <tr class="wire-row" data-desc="SPI Data from CC1101 back to ESP32 (used to verify chip VERSION 0x14)."><td>MISO</td><td><code>P19</code></td><td>SPI MISO</td></tr>
-            <tr class="wire-row" data-desc="SPI Data from ESP32 to CC1101 (sets frequency 316.50 MHz &amp; OOK mode)."><td>MOSI</td><td><code>P23</code></td><td>SPI MOSI</td></tr>
+            <tr class="wire-row" data-desc="SPI Chip Select — pulled LOW when configuring CC1101 registers."><td>CSN</td><td><code>P5</code></td><td>SPI Select</td></tr>
+            <tr class="wire-row" data-desc="SPI Clock (VSPI) synchronizing register reads/writes."><td>SCK</td><td><code>P18</code></td><td>SPI Clock</td></tr>
+            <tr class="wire-row" data-desc="SPI Data from CC1101 back to ESP32 (used at boot to verify chip VERSION 0x14)."><td>MISO</td><td><code>P19</code></td><td>SPI MISO</td></tr>
+            <tr class="wire-row" data-desc="SPI Data from ESP32 to CC1101 (configures 316.504 MHz &amp; asynchronous OOK mode)."><td>MOSI</td><td><code>P23</code></td><td>SPI MOSI</td></tr>
           </tbody>
         </table>
-        <div id="wireDesc" style="margin-top:8px;font-size:0.86rem;color:#93c5fd;">Click any pin row above to inspect its role.</div>
+        <div id="wireDesc" style="margin-top:8px;font-size:0.86rem;color:#93c5fd;">Power (3.3V ONLY — never connect to 5V/VIN!).</div>
       </div>
     </div>
 
     <div class="sandbox">
-      <strong>Quarter-Wave Antenna Calculator ($\lambda/4 = c / (4f)$)</strong>
+      <strong>Quarter-Wave Antenna Calculator (λ/4 = c / (4f))</strong>
       <div class="ctrl-row">
         <label for="freqIn" style="font-size:0.88rem;">Frequency (MHz):</label>
-        <input type="number" id="freqIn" value="316.50" step="0.01" min="50" max="2500" oninput="calcAntenna()" style="width:100px;padding:7px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:700;">
+        <input type="number" id="freqIn" value="316.50" step="0.01" min="50" max="2500" oninput="calcAntenna()" style="width:105px;padding:7px;border-radius:8px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-weight:700;">
         <span id="antOut" style="font-family:monospace;color:var(--success);font-weight:700;"></span>
       </div>
-    </div>
-  </section>
-
-  <!-- STAGE 4 -->
-  <section class="card">
-    <div class="stage-head">
-      <div>
-        <span class="stage-tag">Stage 4 • Firmware &amp; Security</span>
-        <h2>Non-Blocking Timers &amp; Encrypted BLE</h2>
+      <div style="font-size:0.84rem;color:var(--text-sec);">
+        An untuned jumper wire wastes RF energy as reflected power. Cutting a straight wire to <strong>λ/4 (~23.7 cm)</strong> creates resonance at 316.50 MHz for reliable full-gym range.
       </div>
-      <label class="check-label"><input type="checkbox" class="stage-chk" data-stage="4"> Completed</label>
     </div>
-    <ul>
-      <li><strong>Why not <code>delay(300000)</code>?</strong> A 5-minute <code>delay()</code> freezes the CPU so <strong>E-STOP</strong> wouldn't work! Instead, <code>loop()</code> checks <code>millis() - stateStartTimeMs</code> every <code>113 ms</code> frame so physical buttons and Bluetooth commands stay instant.</li>
-      <li><strong>BLE GATT Services:</strong> Three characteristics handle commands (<code>CMD</code>), live countdown notifications (<code>STATUS</code>), and shared hoop names stored in ESP32 NVS flash (<code>NAMES</code>).</li>
-      <li><strong>Link-Layer Security:</strong> Uses BLE Secure Connections with a 6-digit MITM passkey (default <code>000000</code>, resettable via a 5-second hold on <code>IO0</code>).</li>
-    </ul>
-  </section>
+  </article>
 
-  <!-- STAGE 5 -->
-  <section class="card">
-    <div class="stage-head">
+  <!-- SLIDE 6 -->
+  <article class="slide" data-title="6. Firmware &amp; BLE">
+    <div class="slide-head">
       <div>
-        <span class="stage-tag">Stage 5 • Manufacturing &amp; Self-Check</span>
-        <h2>Single-Sided PCB, 3D Case &amp; Final Quiz</h2>
+        <span class="slide-tag">Slide 06 • Firmware Architecture &amp; Security</span>
+        <h2>Non-Blocking State Machine &amp; Web Bluetooth</h2>
+        <p class="slide-sub">Keeping Emergency Stop instantaneous while transmitting 113 ms RF frames for minutes at a time.</p>
       </div>
-      <label class="check-label"><input type="checkbox" class="stage-chk" data-stage="5"> Completed</label>
     </div>
-    <p>Because all traces route on <strong>one bottom copper layer</strong> with zero crossings, the carrier PCB can be CNC-milled on a Carvera or laser-etched + chemically etched at home, then dropped into a multi-color 3D-printed case with `16 mm` panel buttons.</p>
 
-    <div id="quizBox" style="display:flex;flex-direction:column;gap:12px;"></div>
-    <div id="quizScore" style="font-weight:700;color:var(--warning);"></div>
-  </section>
+    <div class="two-col">
+      <div class="callout">
+        <strong>Why <code>delay(300000)</code> is a Safety Bug:</strong>
+        A blocking <code>delay()</code> freezes the microcontroller for 5 minutes—meaning neither physical buttons nor Bluetooth E-STOP commands could interrupt a moving hoist.
+      </div>
+      <div class="callout-green">
+        <strong>Non-Blocking <code>millis()</code> Loop:</strong>
+        Each iteration of <code>loop()</code> sends one <code>113 ms</code> RF frame, checks <code>millis() - stateStartTimeMs</code>, polls physical buttons, and services BLE notifications.
+      </div>
+    </div>
+
+    <div class="sandbox">
+      <strong>Interactive Firmware State Machine (Click a State)</strong>
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="showStateTab(0, this)">IDLE</button>
+        <button class="tab-btn" onclick="showStateTab(1, this)">MOVING UP / DOWN</button>
+        <button class="tab-btn" onclick="showStateTab(2, this)">AUTO-STOP (TIMER)</button>
+        <button class="tab-btn" onclick="showStateTab(3, this)">EMERGENCY STOP</button>
+      </div>
+      <div class="tab-panel" id="statePanel"></div>
+    </div>
+
+    <div class="spec-grid">
+      <div class="spec-box">
+        <div class="k">BLE GATT: CMD</div>
+        <div class="v">Write Commands</div>
+        <div class="d">Receives channel, UP/DOWN, duration, and instant STOP packets from <code>index.html</code>.</div>
+      </div>
+      <div class="spec-box">
+        <div class="k">BLE GATT: STATUS</div>
+        <div class="v">Live Notify</div>
+        <div class="d">Streams active channel, direction, and remaining seconds back to the coach's browser.</div>
+      </div>
+      <div class="spec-box">
+        <div class="k">BLE GATT: NAMES</div>
+        <div class="v">NVS Flash Sync</div>
+        <div class="d">Stores custom court/hoop labels in ESP32 non-volatile memory across power cycles.</div>
+      </div>
+      <div class="spec-box">
+        <div class="k">BLE Security</div>
+        <div class="v">6-Digit Passkey</div>
+        <div class="d">Encrypted pairing prevents unauthorized phones from driving gym winches (<code>IO0</code> 5s reset).</div>
+      </div>
+    </div>
+  </article>
+
+  <!-- SLIDE 7 -->
+  <article class="slide" data-title="7. Fabrication &amp; Wrap-Up">
+    <div class="slide-head">
+      <div>
+        <span class="slide-tag">Slide 07 • Fabrication &amp; Club Takeaways</span>
+        <h2>Single-Sided PCB, 3D Case &amp; Engineering Takeaways</h2>
+        <p class="slide-sub">From breadboard prototype to a classroom-manufacturable enclosure.</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="spec-box" style="padding:16px;">
+        <div class="k">Carrier PCB Strategy</div>
+        <div class="v" style="margin-bottom:6px;">Single-Sided Copper Layout</div>
+        <p style="margin:0;font-size:0.88rem;color:var(--text-sec);">
+          All traces route on <strong>one bottom copper layer</strong> with zero trace crossings and no plated vias. That lets the club fabricate boards in-house by CNC-milling FR4 on a Carvera or laser-masking + chemical etching, instead of waiting on overseas board houses.
+        </p>
+      </div>
+      <div class="spec-box" style="padding:16px;">
+        <div class="k">Mechanical Enclosure</div>
+        <div class="v" style="margin-bottom:6px;">Parametric OpenSCAD Case</div>
+        <p style="margin:0;font-size:0.88rem;color:var(--text-sec);">
+          Modeled in OpenSCAD (<code>case/goal_tender_case.scad</code>) for multi-color 3D printing with cutouts for <code>16 mm</code> panel-mount buttons, USB-C power/programming, and the tuned quarter-wave antenna.
+        </p>
+      </div>
+    </div>
+
+    <div class="callout-blue">
+      <strong>Key Engineering Takeaways for the Robotics Club:</strong>
+      <ul style="margin:8px 0 0;padding-left:20px;">
+        <li><strong>Measure before guessing:</strong> SDR spectrum sweeps caught the <code>316.504 MHz</code> drift that a 315 MHz assumption would have missed.</li>
+        <li><strong>Respect voltage &amp; RF physics:</strong> 3.3V logic protects the CC1101, and a <code>23.7 cm</code> λ/4 antenna maximizes signal strength.</li>
+        <li><strong>Design for failure modes:</strong> Non-blocking <code>millis()</code> timing guarantees E-STOP works at any millisecond, and encrypted BLE keeps the gym safe.</li>
+      </ul>
+    </div>
+
+    <div class="callout-green">
+      <strong>Hands-On Club Challenge:</strong> Open the interactive waveform in Slide 4, pick Channel <code>4</code> + <code>DOWN</code>, and calculate how many <code>113 ms</code> frames the ESP32 transmits during a 30-second test run—then verify the live Web Bluetooth interface in <a href="index.html" style="color:#6ee7b7;font-weight:700;">Open Remote →</a>.
+    </div>
+  </article>
+
+  <div class="deck-footer">
+    <button class="deck-nav-btn" id="prevBtn" onclick="stepSlide(-1)">← Previous</button>
+    <span id="footerLabel" style="font-size:0.88rem;color:var(--text-sec);font-weight:600;">1 / 7</span>
+    <button class="deck-nav-btn" id="nextBtn" onclick="stepSlide(1)">Next →</button>
+  </div>
 </main>
 
 <script src="assets/redhawk-rig-data.js"></script>
 <script src="assets/redhawk-avatar.js"></script>
 <script>
-if (window.mountRedhawk) window.mountRedhawk(document.getElementById('learnHawk'), 72);
+if (window.mountRedhawk) window.mountRedhawk(document.getElementById('learnHawk'), 70);
 
-// Progress tracking
-const chks = document.querySelectorAll('.stage-chk');
-function updateProgress() {
-  const saved = [];
-  let done = 0;
-  chks.forEach(c => {
-    if (c.checked) { done++; saved.push(c.dataset.stage); }
-  });
-  localStorage.setItem('hh_learn_done', JSON.stringify(saved));
-  document.getElementById('progText').textContent = `${done} / ${chks.length}`;
-  document.getElementById('progFill').style.width = `${(done / chks.length) * 100}%`;
+// Slide deck navigation
+const slides = [...document.querySelectorAll('.slide')];
+const pillsWrap = document.getElementById('slidePills');
+let currentSlide = 0;
+let showAll = false;
+
+slides.forEach((s, idx) => {
+  const b = document.createElement('button');
+  b.className = 'slide-pill' + (idx === 0 ? ' active' : '');
+  b.innerHTML = s.dataset.title;
+  b.onclick = () => goToSlide(idx);
+  pillsWrap.appendChild(b);
+});
+
+function goToSlide(idx) {
+  currentSlide = Math.max(0, Math.min(slides.length - 1, idx));
+  slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+  [...pillsWrap.children].forEach((p, i) => p.classList.toggle('active', i === currentSlide));
+  document.getElementById('slideCounter').innerHTML =
+    `<strong>Slide ${currentSlide + 1} of ${slides.length}</strong> • ${slides[currentSlide].dataset.title}`;
+  document.getElementById('deckFill').style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
+  document.getElementById('footerLabel').textContent = `${currentSlide + 1} / ${slides.length}`;
+  document.getElementById('prevBtn').disabled = currentSlide === 0;
+  document.getElementById('nextBtn').disabled = currentSlide === slides.length - 1;
+  if (showAll) slides[currentSlide].scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-try {
-  const prev = JSON.parse(localStorage.getItem('hh_learn_done') || '[]');
-  chks.forEach(c => { if (prev.includes(c.dataset.stage)) c.checked = true; });
-} catch (_) {}
-chks.forEach(c => c.addEventListener('change', updateProgress));
-updateProgress();
 
-// Interactive HT6026 Simulator
+function stepSlide(delta) {
+  goToSlide(currentSlide + delta);
+}
+
+function toggleViewMode() {
+  showAll = !showAll;
+  document.body.classList.toggle('show-all', showAll);
+  const btn = document.getElementById('viewModeBtn');
+  btn.classList.toggle('active', showAll);
+  btn.textContent = showAll ? 'Slide-by-Slide Mode' : 'View All Slides';
+}
+
+document.addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || showAll) return;
+  if (e.key === 'ArrowRight') stepSlide(1);
+  if (e.key === 'ArrowLeft') stepSlide(-1);
+});
+
+// PCB Subsystem Tabs (Slide 2)
+const PCB_TABS = [
+  '<strong>Rotary Switch &amp; Diode Matrix:</strong> The 1–9 rotary switch selects a channel contact. Small signal diodes (1N4148-style) steer voltage onto specific encoder address/channel lines so 9 positions only need 2 trinary pins.',
+  '<strong>Dual CD4023BE Triple 3-Input NAND Gates:</strong> These classic CMOS logic chips combine the UP/DOWN momentary switches with the rotary channel state so pressing a button both powers/enables the encoder and sets the direction trit.',
+  '<strong>HT6026 Encoder + 8-Pin DIP Switch:</strong> The DIP switch sets the facility/system address (matching the ceiling receiver). The HT6026 samples all 9 trinary pins and outputs a 18-pulse + sync-gap baseband waveform on its DOUT pin.',
+  '<strong>Discrete LC RF Oscillator (Top Right):</strong> A single NPN transistor (<code>Q1</code>), inductors (<code>L1</code>/<code>L2</code>), and blue trimmer capacitor (<code>C7</code>) generate the ~316.5 MHz carrier. When DOUT goes HIGH, the oscillator turns ON (OOK).'
+];
+function showPcbTab(idx, btn) {
+  document.getElementById('pcbPanel').innerHTML = PCB_TABS[idx];
+  [...btn.parentElement.children].forEach(b => b.classList.toggle('active', b === btn));
+}
+document.getElementById('pcbPanel').innerHTML = PCB_TABS[0];
+
+// Firmware State Machine Tabs (Slide 6)
+const STATE_TABS = [
+  '<strong>IDLE:</strong> CC1101 stays in low-power idle (zero RF transmitted). ESP32 listens for physical button presses (<code>UP</code>/<code>DOWN</code>/<code>STOP</code>) and incoming BLE <code>CMD</code> writes.',
+  '<strong>MOVING UP / DOWN:</strong> ESP32 enters TX mode and sends one <code>113 ms</code> HT6026 frame per loop cycle. After each frame, it checks <code>millis()</code>, polls the physical E-STOP pin, and pushes a <code>STATUS</code> countdown notification over BLE.',
+  '<strong>AUTO-STOP (TIMER EXPIRED):</strong> When <code>millis() - stateStartTimeMs &gt;= targetDurationMs</code>, firmware immediately stops pulsing <code>GDO0</code>, puts CC1101 back to idle, and notifies the browser that the run completed.',
+  '<strong>EMERGENCY STOP (E-STOP):</strong> Triggered instantly by the physical STOP button, BLE <code>STOP</code> command, or loss of control intent. Aborts transmission between or mid-cycle and resets remaining time to <code>0</code>.'
+];
+function showStateTab(idx, btn) {
+  document.getElementById('statePanel').innerHTML = STATE_TABS[idx];
+  [...btn.parentElement.children].forEach(b => b.classList.toggle('active', b === btn));
+}
+document.getElementById('statePanel').innerHTML = STATE_TABS[0];
+
+// Interactive HT6026 Simulator (Slide 4)
 const CH_BITS = ['1111','1110','1100','1011','1010','1000','0011','0010','0000'];
 let simCh = 1, simDir = 'UP', simDip = '000000';
 
@@ -375,7 +634,6 @@ function renderSim(hoverX = -1) {
   const dirBits = simDir === 'UP' ? '11' : '10';
   const bits = addrBits + chBits + dirBits;
 
-  // Build trits display
   const tritEl = document.getElementById('simTrits');
   tritEl.innerHTML = '';
   for (let i = 0; i < 9; i++) {
@@ -389,9 +647,8 @@ function renderSim(hoverX = -1) {
     tritEl.appendChild(box);
   }
 
-  // Build waveform timeline (~113ms total, 100us per sample = 1130 samples)
   simPoints = [];
-  for (let s = 0; s < 30; s++) simPoints.push(0); // 3ms pre-gap
+  for (let s = 0; s < 30; s++) simPoints.push(0);
   for (let i = 0; i < 18; i++) {
     const isOne = bits[i] === '1';
     const hi = isOne ? 41 : 6;
@@ -445,7 +702,7 @@ document.getElementById('simCanvas').addEventListener('mousemove', e => {
 });
 renderSim();
 
-// Wiring table click
+// Wiring table click (Slide 5)
 document.querySelectorAll('.wire-row').forEach(r => {
   r.addEventListener('click', () => {
     document.querySelectorAll('.wire-row').forEach(x => x.classList.remove('active'));
@@ -454,7 +711,7 @@ document.querySelectorAll('.wire-row').forEach(r => {
   });
 });
 
-// Antenna calculator
+// Antenna calculator (Slide 5)
 function calcAntenna() {
   const f = parseFloat(document.getElementById('freqIn').value) || 316.5;
   const cm = (300 / (4 * f)) * 100;
@@ -462,54 +719,6 @@ function calcAntenna() {
   document.getElementById('antOut').textContent = `λ/4 = ${cm.toFixed(1)} cm (${inches.toFixed(2)} in)`;
 }
 calcAntenna();
-
-// Self-check Quiz
-const QUIZ = [
-  {
-    q: '1. Why did we choose an ESP32 over an Arduino Nano (5V) for the CC1101 radio?',
-    opts: ['CC1101 requires 3.3V logic natively', 'Arduino Nano cannot blink LEDs', 'ESP32 has a 9V battery slot'],
-    ans: 0
-  },
-  {
-    q: '2. Which CC1101 pin toggles the 316.50 MHz carrier ON and OFF in microseconds?',
-    opts: ['MISO (P19)', 'GDO0 (P4)', '3V3'],
-    ans: 1
-  },
-  {
-    q: '3. Why does the firmware avoid delay(300000) for a 5-minute run?',
-    opts: ['It would freeze the CPU and block Emergency Stop', 'ESP32 cannot count past 60 seconds', 'Bluetooth disconnects after 10 seconds'],
-    ans: 0
-  },
-  {
-    q: '4. What is the ideal quarter-wave antenna length at 316.50 MHz?',
-    opts: ['~2.4 cm (1 in)', '~23.7 cm (9.3 in)', '~100 cm (39 in)'],
-    ans: 1
-  }
-];
-const qBox = document.getElementById('quizBox');
-const qState = new Array(QUIZ.length).fill(false);
-QUIZ.forEach((item, qi) => {
-  const div = document.createElement('div');
-  div.className = 'quiz-q';
-  div.innerHTML = `<strong>${item.q}</strong>`;
-  const opts = document.createElement('div');
-  opts.className = 'quiz-opts';
-  item.opts.forEach((o, oi) => {
-    const b = document.createElement('button');
-    b.className = 'q-opt';
-    b.textContent = o;
-    b.onclick = () => {
-      [...opts.children].forEach(x => x.classList.remove('correct', 'wrong'));
-      if (oi === item.ans) { b.classList.add('correct'); qState[qi] = true; }
-      else { b.classList.add('wrong'); qState[qi] = false; }
-      const score = qState.filter(Boolean).length;
-      document.getElementById('quizScore').textContent = `Quiz Score: ${score} / ${QUIZ.length}`;
-    };
-    opts.appendChild(b);
-  });
-  div.appendChild(opts);
-  qBox.appendChild(div);
-});
 </script>
 </body>
 </html>
