@@ -238,6 +238,16 @@
     border: 1px solid rgba(56, 189, 248, 0.3); padding: 4px 10px; border-radius: 999px; font-weight: 600;
   }
   .ref-link:hover { background: rgba(56, 189, 248, 0.22); }
+  .code-block {
+    background: #020617; border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px; overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.82rem; line-height: 1.5; color: #e2e8f0; margin: 0;
+  }
+  .code-explain {
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px 14px; font-size: 0.88rem;
+  }
+  .code-explain ul { margin: 6px 0 0; padding-left: 18px; }
   code { background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 5px; font-family: monospace; font-size: 0.88em; }
 </style>
 </head>
@@ -256,7 +266,7 @@
 
 <div class="deck-bar">
   <div class="deck-top">
-    <span id="slideCounter"><strong>Slide 1 of 8</strong> • 1. Problem &amp; Safety</span>
+    <span id="slideCounter"><strong>Slide 1 of 9</strong> • 1. Problem &amp; Safety</span>
     <div class="p-track"><div class="p-fill" id="deckFill"></div></div>
     <span style="font-size:0.78rem;">Tip: Use <code>←</code> / <code>→</code> keys to step</span>
   </div>
@@ -573,10 +583,40 @@
   </article>
 
   <!-- SLIDE 7 -->
-  <article class="slide" data-title="7. PCB CAD Design">
+  <article class="slide" data-title="7. Code Walkthrough">
     <div class="slide-head">
       <div>
-        <span class="slide-tag">Slide 07 • PCB CAD &amp; Fabrication</span>
+        <span class="slide-tag">Slide 07 • Source Code Walkthrough</span>
+        <h2>How the Firmware &amp; Web Bluetooth Code Works</h2>
+        <p class="slide-sub">Tracing <code>hoop_controller_ble/hoop_controller_ble.ino</code> and <code>index.html</code> from button press to 316.50 MHz RF.</p>
+      </div>
+    </div>
+
+    <div class="sandbox">
+      <strong>Interactive Code Explorer (Select a Module)</strong>
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="showCodeTab(0, this)">1. Frame Builder &amp; OOK TX</button>
+        <button class="tab-btn" onclick="showCodeTab(1, this)">2. Non-Blocking loop()</button>
+        <button class="tab-btn" onclick="showCodeTab(2, this)">3. CC1101 SPI Init</button>
+        <button class="tab-btn" onclick="showCodeTab(3, this)">4. Web Bluetooth Client</button>
+      </div>
+      <pre class="code-block" id="codePre"></pre>
+      <div class="code-explain" id="codeExplain"></div>
+    </div>
+
+    <div class="ref-box">
+      <strong>Public Learning Sources:</strong>
+      <a class="ref-link" href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/" target="_blank" rel="noopener">Espressif ESP32 Docs ↗</a>
+      <a class="ref-link" href="https://docs.arduino.cc/built-in-examples/digital/BlinkWithoutDelay/" target="_blank" rel="noopener">Arduino millis() Pattern ↗</a>
+      <a class="ref-link" href="https://developer.mozilla.org/en-US/docs/Web/API/Web_Bluetooth_API" target="_blank" rel="noopener">MDN Web Bluetooth API ↗</a>
+    </div>
+  </article>
+
+  <!-- SLIDE 8 -->
+  <article class="slide" data-title="8. PCB CAD Design">
+    <div class="slide-head">
+      <div>
+        <span class="slide-tag">Slide 08 • PCB CAD &amp; Fabrication</span>
         <h2>Designing the Single-Sided Carrier PCB in CAD</h2>
         <p class="slide-sub">From schematic netlist and mechanical footprint to Carvera CNC / home-etch Gerber files.</p>
       </div>
@@ -624,11 +664,11 @@
     </div>
   </article>
 
-  <!-- SLIDE 8 -->
-  <article class="slide" data-title="8. 3D Case CAD &amp; STL">
+  <!-- SLIDE 9 -->
+  <article class="slide" data-title="9. 3D Case CAD &amp; STL">
     <div class="slide-head">
       <div>
-        <span class="slide-tag">Slide 08 • Mechanical CAD &amp; 3D Printing</span>
+        <span class="slide-tag">Slide 09 • Mechanical CAD &amp; 3D Printing</span>
         <h2>Designing the Enclosure in OpenSCAD &amp; STL</h2>
         <p class="slide-sub">Parametric CAD modeling around real PCB clearances, 16 mm panel buttons, and multi-color inlays.</p>
       </div>
@@ -687,7 +727,7 @@
 
   <div class="deck-footer">
     <button class="deck-nav-btn" id="prevBtn" onclick="stepSlide(-1)">← Previous</button>
-    <span id="footerLabel" style="font-size:0.88rem;color:var(--text-sec);font-weight:600;">1 / 8</span>
+    <span id="footerLabel" style="font-size:0.88rem;color:var(--text-sec);font-weight:600;">1 / 9</span>
     <button class="deck-nav-btn" id="nextBtn" onclick="stepSlide(1)">Next →</button>
   </div>
 </main>
@@ -767,6 +807,106 @@ function showStateTab(idx, btn) {
   [...btn.parentElement.children].forEach(b => b.classList.toggle('active', b === btn));
 }
 document.getElementById('statePanel').innerHTML = STATE_TABS[0];
+
+// Code Walkthrough Tabs (Slide 7)
+const CODE_TABS = [
+  {
+    code: `void buildFrameBits(uint8_t ch, bool isUp) {
+  if (ch < 1 || ch > 9) ch = 1;
+  snprintf(activeFrameBits, sizeof(activeFrameBits), "%s%s%s",
+           HT_ADDR_BITS, CHANNEL_BITS[ch - 1], isUp ? DIR_UP_BITS : DIR_DOWN_BITS);
+}
+
+void sendHT6026Frame() {
+  for (int i = 0; i < 18; i++) {
+    bool isOne = (activeFrameBits[i] == '1');
+    digitalWrite(CC1101_GDO0, HIGH);
+    delayMicroseconds(isOne ? HT_LONG_HIGH_US : HT_SHORT_HIGH_US);
+    digitalWrite(CC1101_GDO0, LOW);
+
+    if (i == 17) {
+      delay(28);
+      delayMicroseconds(HT_SYNC_LOW_US - 28000); // 28.66 ms sync gap
+    } else {
+      delayMicroseconds(isOne ? HT_LONG_LOW_US : HT_SHORT_LOW_US);
+    }
+  }
+}`,
+    explain: `<strong>How it works:</strong><ul>
+      <li><code>buildFrameBits()</code> concatenates the 12-bit DIP address + 4-bit channel (<code>1–9</code>) + 2-bit direction (<code>11</code> UP / <code>10</code> DOWN) into an 18-character bitstring.</li>
+      <li><code>sendHT6026Frame()</code> loops through all 18 pulses, toggling <code>CC1101_GDO0</code> HIGH for <code>4140 µs</code> (long) or <code>622 µs</code> (short) to turn the 316.50 MHz carrier ON and OFF.</li>
+      <li>On the final bit (<code>i == 17</code>), it holds LOW for <code>28.66 ms</code> so the ceiling receiver resets cleanly before the next frame.</li>
+    </ul>`
+  },
+  {
+    code: `void loop() {
+  checkPhysicalButtons();
+  updateLedBlinks();
+
+  if (currentState != STATE_IDLE) {
+    uint32_t elapsed = millis() - stateStartTimeMs;
+    if (elapsed >= activeDurationMs) {
+      stopTransmission("Timer Completed");
+    } else {
+      sendHT6026Frame();
+    }
+  }
+
+  if (statusDirty || (currentState != STATE_IDLE && millis() - lastBleNotifyMs >= 500)) {
+    lastBleNotifyMs = millis();
+    notifyBleStatus();
+  }
+}`,
+    explain: `<strong>How it works:</strong><ul>
+      <li><code>checkPhysicalButtons()</code> runs on every pass—reading <code>P14</code> (STOP), <code>P13</code> (UP), <code>P12</code> (DOWN), and <code>P0</code> (BOOT) with a <code>250 ms</code> debounce so E-STOP is always responsive.</li>
+      <li>Instead of a blocking 5-minute <code>delay()</code>, <code>loop()</code> compares <code>millis() - stateStartTimeMs</code> against <code>activeDurationMs</code> between each <code>113 ms</code> RF frame.</li>
+      <li>Every <code>500 ms</code> while running (or immediately when <code>statusDirty</code> is set), <code>notifyBleStatus()</code> pushes live countdown updates to the web app.</li>
+    </ul>`
+  },
+  {
+    code: `void cc1101InitOOK(float freqMHz) {
+  // 1. Reset CC1101 and verify SPI link (VERSION == 0x14)
+  cc1101Strobe(CC1101_SRES);
+  // 2. Configure asynchronous OOK mode (GDO0 directly keys TX)
+  cc1101WriteReg(0x02, 0x0D); // IOCFG0: serial/async TX
+  cc1101WriteReg(0x08, 0x32); // PKTCTRL0: async serial mode
+  cc1101WriteReg(0x12, 0x30); // MDMCFG2: ASK/OOK, no sync word
+  // 3. Program 24-bit frequency word for 316.50 MHz (26 MHz crystal)
+  //    freqWord = round((316.50 * 65536) / 26.0)
+  // 4. Load PATABLE[0..1] = {0x00, 0xC0} for 0% OFF / max TX ON
+}`,
+    explain: `<strong>How it works:</strong><ul>
+      <li>At boot, the ESP32 talks to the CC1101 over VSPI (<code>P18</code> SCK, <code>P19</code> MISO, <code>P23</code> MOSI, <code>P5</code> CSN) and checks the chip version register.</li>
+      <li>Setting <code>MDMCFG2 = 0x30</code> and <code>PKTCTRL0 = 0x32</code> puts the CC1101 in <strong>asynchronous OOK</strong> mode, so whatever the ESP32 writes to <code>GDO0</code> (<code>P4</code>) directly keys the RF carrier.</li>
+      <li><code>PATABLE</code> sets power level <code>0x00</code> when <code>GDO0</code> is LOW and full power (<code>0xC0</code>) when HIGH.</li>
+    </ul>`
+  },
+  {
+    code: `const device = await navigator.bluetooth.requestDevice({
+  filters: [{ services: [SERVICE_UUID] }]
+});
+const server = await device.gatt.connect();
+const service = await server.getPrimaryService(SERVICE_UUID);
+
+const cmdChar    = await service.getCharacteristic(CMD_CHAR_UUID);
+const statusChar = await service.getCharacteristic(STATUS_CHAR_UUID);
+
+await statusChar.startNotifications();
+statusChar.addEventListener('characteristicvaluechanged', handleStatus);
+await cmdChar.writeValue(new TextEncoder().encode("UP:1:300"));`,
+    explain: `<strong>How it works:</strong><ul>
+      <li><code>index.html</code> uses the browser's <strong>Web Bluetooth API</strong> over HTTPS to discover any nearby <code>HoopHoist</code> advertising <code>SERVICE_UUID</code>.</li>
+      <li>OS-level BLE pairing prompts for the 6-digit passkey before allowing writes to <code>CMD_CHAR_UUID</code> (e.g., <code>"UP:1:300"</code> or <code>"STOP"</code>).</li>
+      <li><code>startNotifications()</code> subscribes to <code>STATUS_CHAR_UUID</code> so the UI updates its live timer and active channel automatically.</li>
+    </ul>`
+  }
+];
+function showCodeTab(idx, btn) {
+  document.getElementById('codePre').textContent = CODE_TABS[idx].code;
+  document.getElementById('codeExplain').innerHTML = CODE_TABS[idx].explain;
+  if (btn) [...btn.parentElement.children].forEach(b => b.classList.toggle('active', b === btn));
+}
+showCodeTab(0);
 
 // Interactive HT6026 Simulator (Slide 4)
 const CH_BITS = ['1111','1110','1100','1011','1010','1000','0011','0010','0000'];
