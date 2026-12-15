@@ -651,11 +651,16 @@
     <div class="callout-blue">
       <strong>Download PCB CAD &amp; Manufacturing Files:</strong>
       <div class="ctrl-row" style="margin-top:8px;">
+        <a class="nav-link" href="pcb/hoophoist_pcbway_gerbers.zip" download>PCBWay Gerbers (.zip)</a>
         <a class="nav-link" href="pcb/wiring_preview.svg" download>wiring_preview.svg</a>
         <a class="nav-link" href="pcb/generate_pcb.py" download>generate_pcb.py</a>
+        <a class="nav-link" href="pcb/goal_tender_carrier-F_Cu.gbr" download>F_Cu.gbr</a>
         <a class="nav-link" href="pcb/goal_tender_carrier-B_Cu.gbr" download>B_Cu.gbr</a>
-        <a class="nav-link" href="pcb/goal_tender_carrier-Edge_Cuts.gbr" download>Edge_Cuts.gbr</a>
+        <a class="nav-link" href="pcb/goal_tender_carrier-F_Mask.gbr" download>F_Mask.gbr</a>
+        <a class="nav-link" href="pcb/goal_tender_carrier-B_Mask.gbr" download>B_Mask.gbr</a>
         <a class="nav-link" href="pcb/goal_tender_carrier-F_SilkS.gbr" download>F_SilkS.gbr</a>
+        <a class="nav-link" href="pcb/goal_tender_carrier-B_SilkS.gbr" download>B_SilkS.gbr</a>
+        <a class="nav-link" href="pcb/goal_tender_carrier-Edge_Cuts.gbr" download>Edge_Cuts.gbr</a>
         <a class="nav-link" href="pcb/goal_tender_carrier.drl" download>Excellon .drl</a>
       </div>
     </div>
@@ -678,7 +683,7 @@
 
     <div class="two-col">
       <div class="sandbox">
-        <strong>Interactive 3D STL Preview: <code>case/case_base.stl</code></strong>
+        <strong>Interactive 3D STL Preview: <code>case/case_base_v2_pcb_fit.stl</code></strong>
         <canvas id="stlCanvas" width="460" height="260" style="height:260px;cursor:grab;"></canvas>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.8rem;color:var(--text-sec);">
           <span id="stlStatus">Loading 3D mesh…</span>
@@ -709,8 +714,8 @@
       <strong>Download OpenSCAD Source &amp; 3D Print STLs:</strong>
       <div class="ctrl-row" style="margin-top:8px;">
         <a class="nav-link" href="case/goal_tender_case.scad" download>goal_tender_case.scad</a>
-        <a class="nav-link" href="case/case_base.stl" download>case_base.stl</a>
-        <a class="nav-link" href="case/case_lid_black.stl" download>case_lid_black.stl</a>
+        <a class="nav-link" href="case/case_base_v2_pcb_fit.stl" download>case_base_v2_pcb_fit.stl</a>
+        <a class="nav-link" href="case/case_lid_black_v2_snug.stl" download>case_lid_black_v2_snug.stl</a>
         <a class="nav-link" href="case/case_lid_red_hawk.stl" download>case_lid_red_hawk.stl</a>
         <a class="nav-link" href="case/case_lid_white_text.stl" download>case_lid_white_text.stl</a>
       </div>
@@ -1307,7 +1312,7 @@ stlCanvas.addEventListener('pointermove', e => {
 });
 stlCanvas.addEventListener('pointerup', () => { stlDrag = false; });
 
-fetch('case/case_base.stl')
+fetch('case/case_base_v2_pcb_fit.stl')
   .then(r => r.text())
   .then(txt => {
     stlTris = parseAsciiStl(txt);

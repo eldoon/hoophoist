@@ -82,9 +82,11 @@ module base_shell() {
           translate([x, y, wall])
             cylinder(d = 7.5, h = base_h - wall - 0.5);
 
-      // 4x M3 PCB Mounting Standoffs (centered for 62x96mm Carvera PCB near USB end)
+      // 4x M3 PCB Mounting Standoffs for 62x96mm Carvera PCB (holes at +/-26, +/-44 from board center)
+      // Board center at y = -7 -> board spans y = -55..41, clearing the 7.5mm corner bosses (~1.75mm)
+      // v1 used y = [-60, 28], which pushed the USB end into the wall and corner bosses
       for (x = [-26, 26])
-        for (y = [-60, 28])
+        for (y = [-51, 37])
           translate([x, y, wall])
             difference() {
               cylinder(d = 6.5, h = pcb_standoff_h);
@@ -115,9 +117,14 @@ module top_lid_black() {
       rounded_box(box_w, box_l, lid_t, corner_r);
       translate([0, 0, -2.0])
         difference() {
-          rounded_box(box_w - 2*wall - 0.6, box_l - 2*wall - 0.6, 2.0, max(1, corner_r - wall));
+          rounded_box(box_w - 2*wall - 0.35, box_l - 2*wall - 0.35, 2.0, max(1, corner_r - wall));
           translate([0, 0, -0.5])
-            rounded_box(box_w - 2*wall - 3.6, box_l - 2*wall - 3.6, 3.0, max(1, corner_r - wall));
+            rounded_box(box_w - 2*wall - 3.35, box_l - 2*wall - 3.35, 3.0, max(1, corner_r - wall));
+          // Corner boss relief: base M3 bosses (d=7.5) extend to 0.5mm below rim
+          for (x = [-box_w/2 + 5.5, box_w/2 - 5.5])
+            for (y = [-box_l/2 + 5.5, box_l/2 - 5.5])
+              translate([x, y, -0.5])
+                cylinder(d = 8.4, h = 3.0);
         }
     }
 

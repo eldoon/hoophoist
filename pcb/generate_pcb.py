@@ -5,7 +5,10 @@ and an SVG visual preview for the Goal Tender 38-pin ESP32 + CC1101 carrier PCB.
 """
 import os
 import json
+import math
 import re
+import zipfile
+import xml.etree.ElementTree as ET
 
 OUT_DIR = "/Users/brent/Projects/bball/pcb"
 os.makedirs(OUT_DIR, exist_ok=True)
@@ -157,11 +160,16 @@ traces.append([
 ])
 
 # ============================================================================
-# Export Gerber (RS-274X, mm, 4.4 format)
+# Export Gerber (RS-274X, mm, 4.4 format) — Full 2-Layer PTH Fab Package
+# (All traces stay on B_Cu so it works for both PCBWay 2-layer PTH & Carvera!)
 # ============================================================================
 def gcoord(v):
     return f"{int(round(v * 10000))}"
 
+def pad_aperture(pd):
+    return "D11" if abs(pd - 2.0) < 0.05 else "D12" if abs(pd - 2.2) < 0.05 else "D13"
+
+# 1. Bottom Copper (B_Cu): all pads + all traces
 bcu_lines = [
     "%FSLAX44Y44*%",
     "%MOMM*%",
@@ -170,10 +178,10 @@ bcu_lines = [
     "%ADD11C,2.0000*%",  # Header pad: 2.0mm
     "%ADD12C,2.2000*%",  # Button terminal pad: 2.2mm
     "%ADD13C,5.4000*%",  # M3 mounting pad: 5.4mm
+    "G01*",
 ]
 for x, y, pd, dd, _ in pads:
-    ap = "D11" if pd == 2.0 else "D12" if pd == 2.2 else "D13"
-    bcu_lines.append(f"{ap}*")
+    bcu_lines.append(f"{pad_aperture(pd)}*")
     bcu_lines.append(f"X{gcoord(x)}Y{gcoord(y)}D03*")
 
 bcu_lines.append("D10*")
@@ -186,7 +194,44 @@ bcu_lines.append("M02*")
 with open(os.path.join(OUT_DIR, "goal_tender_carrier-B_Cu.gbr"), "w") as f:
     f.write("\n".join(bcu_lines) + "\n")
 
-# Edge Cuts Gerber
+# 2. Top Copper (F_Cu): matching PTH pads for strong 2-layer solder joints
+fcu_lines = [
+    "%FSLAX44Y44*%",
+    "%MOMM*%",
+    "%LPD*%",
+    "%ADD11C,2.0000*%",  # Header pad: 2.0mm
+    "%ADD12C,2.2000*%",  # Button terminal pad: 2.2mm
+    "%ADD13C,5.4000*%",  # M3 mounting pad: 5.4mm
+    "G01*",
+]
+for x, y, pd, dd, _ in pads:
+    fcu_lines.append(f"{pad_aperture(pd)}*")
+    fcu_lines.append(f"X{gcoord(x)}Y{gcoord(y)}D03*")
+fcu_lines.append("M02*")
+
+with open(os.path.join(OUT_DIR, "goal_tender_carrier-F_Cu.gbr"), "w") as f:
+    f.write("\n".join(fcu_lines) + "\n")
+
+# 3. Top & Bottom Soldermask Openings (F_Mask, B_Mask): pad + 0.10mm expansion
+mask_lines = [
+    "%FSLAX44Y44*%",
+    "%MOMM*%",
+    "%LPD*%",
+    "%ADD11C,2.1000*%",  # Header mask opening
+    "%ADD12C,2.3000*%",  # Button terminal mask opening
+    "%ADD13C,5.5000*%",  # M3 mounting mask opening
+    "G01*",
+]
+for x, y, pd, dd, _ in pads:
+    mask_lines.append(f"{pad_aperture(pd)}*")
+    mask_lines.append(f"X{gcoord(x)}Y{gcoord(y)}D03*")
+mask_lines.append("M02*")
+mask_text = "\n".join(mask_lines) + "\n"
+for mfile in ("goal_tender_carrier-F_Mask.gbr", "goal_tender_carrier-B_Mask.gbr"):
+    with open(os.path.join(OUT_DIR, mfile), "w") as f:
+        f.write(mask_text)
+
+# 4. Edge Cuts Gerber
 x0, x1 = -BW / 2, BW / 2
 y0, y1 = -BH / 2, BH / 2
 edge_lines = [
@@ -195,6 +240,7 @@ edge_lines = [
     "%LPD*%",
     "%ADD10C,0.2000*%",
     "D10*",
+    "G01*",
     f"X{gcoord(x0)}Y{gcoord(y0)}D02*",
     f"X{gcoord(x1)}Y{gcoord(y0)}D01*",
     f"X{gcoord(x1)}Y{gcoord(y1)}D01*",
@@ -272,48 +318,115 @@ def parse_svg_path_to_polylines(d_str, steps=4):
         polys.append(cur)
     return polys
 
-rig_path = "/Users/brent/Projects/bball/assets/redhawk-rig-data.js"
+svg_logo_path = "/Users/brent/Projects/bball/case/redhawk_logo.svg"
 logo_polys_mm = []
-if os.path.exists(rig_path):
-    txt = open(rig_path).read()
-    m = re.search(r"window\.REDHAWK_RIG_DATA\s*=\s*(\{.*\});", txt, re.S)
-    if m:
-        rig = json.loads(m.group(1))
-        d_parts = []
-        for s in rig["headSegs"]:
-            if s[0] == "M":
-                d_parts.append(f"M{s[1]},{s[2]}")
-            else:
-                d_parts.append(f"C{s[1]},{s[2]} {s[5]},{s[6]} {s[9]},{s[10]}")
-        d_parts.append("Z")
-        raw_polys = (
-            parse_svg_path_to_polylines(" ".join(d_parts), steps=3)
-            + parse_svg_path_to_polylines(rig["upperBeakD"], steps=3)
-            + parse_svg_path_to_polylines(rig["lowerBeakD"], steps=3)
-        )
-        # Rig viewBox ~ 300..1050 x, 350..830 y -> scale to ~14mm wide at (-20.5, +36.0)
-        cx_src, cy_src = 675.0, 590.0
-        sc = 14.0 / 750.0
-        tx, ty = -20.5, 36.0
-        for poly in raw_polys:
-            # Flip Y from SVG (+down) to PCB (+up)
-            logo_polys_mm.append([(tx + (px - cx_src) * sc, ty - (py - cy_src) * sc) for px, py in poly])
+if os.path.exists(svg_logo_path):
+    svg_tree = ET.parse(svg_logo_path)
+    LOGO_SCALE = 0.68
+    LOGO_CX, LOGO_CY = -12.5, 40.5
+    for p_el in svg_tree.getroot().findall(".//{http://www.w3.org/2000/svg}path"):
+        d_attr = p_el.attrib.get("d", "")
+        for sub in parse_svg_path_to_polylines(d_attr, steps=3):
+            if len(sub) >= 2:
+                pts = [(LOGO_CX + sx * LOGO_SCALE, LOGO_CY - sy * LOGO_SCALE) for (sx, sy) in sub]
+                simp = [pts[0]]
+                for pt in pts[1:]:
+                    if math.hypot(pt[0] - simp[-1][0], pt[1] - simp[-1][1]) >= 0.10:
+                        simp.append(pt)
+                if len(simp) >= 2:
+                    logo_polys_mm.append(simp)
 
-silk_lines = [
-    "%FSLAX44Y44*%",
-    "%MOMM*%",
-    "%LPD*%",
-    "%ADD10C,0.2000*%",
-    "D10*",
+FONT = {
+    'h': [[(0, 0), (0, 1)], [(0, 0.55), (0.25, 0.65), (0.7, 0.65), (0.85, 0.5), (0.85, 0)]],
+    'o': [[(0.42, 0.65), (0.12, 0.58), (0, 0.32), (0.12, 0.07), (0.42, 0), (0.72, 0.07), (0.85, 0.32), (0.72, 0.58), (0.42, 0.65)]],
+    'p': [[(0, -0.35), (0, 0.65)], [(0, 0.52), (0.25, 0.65), (0.65, 0.65), (0.85, 0.45), (0.85, 0.2), (0.65, 0), (0.25, 0), (0, 0.13)]],
+    'i': [[(0.35, 0), (0.35, 0.65)], [(0.35, 0.85), (0.35, 0.96)]],
+    's': [[(0.8, 0.55), (0.55, 0.65), (0.2, 0.65), (0.05, 0.5), (0.2, 0.35), (0.65, 0.3), (0.82, 0.15), (0.65, 0), (0.2, 0), (0.02, 0.1)]],
+    't': [[(0.35, 0.92), (0.35, 0.12), (0.5, 0), (0.75, 0.05)], [(0.1, 0.65), (0.65, 0.65)]],
+    '.': [[(0.25, 0), (0.40, 0), (0.40, 0.12), (0.25, 0.12), (0.25, 0)]],
+    'c': [[(0.8, 0.52), (0.55, 0.65), (0.2, 0.65), (0.02, 0.35), (0.2, 0), (0.55, 0), (0.8, 0.13)]],
+    'm': [[(0, 0), (0, 0.65)], [(0, 0.52), (0.2, 0.65), (0.42, 0.52), (0.42, 0)], [(0.42, 0.52), (0.65, 0.65), (0.85, 0.52), (0.85, 0)]],
+    'E': [[(0.85, 1), (0, 1), (0, 0), (0.85, 0)], [(0, 0.5), (0.65, 0.5)]],
+    'S': [[(0.85, 0.85), (0.65, 1), (0.2, 1), (0.02, 0.8), (0.2, 0.55), (0.7, 0.45), (0.88, 0.2), (0.65, 0), (0.2, 0), (0, 0.15)]],
+    'P': [[(0, 0), (0, 1), (0.65, 1), (0.85, 0.82), (0.85, 0.62), (0.65, 0.48), (0, 0.48)]],
+    '3': [[(0.05, 0.85), (0.25, 1), (0.65, 1), (0.85, 0.82), (0.65, 0.55), (0.35, 0.55)], [(0.65, 0.55), (0.88, 0.35), (0.88, 0.18), (0.65, 0), (0.25, 0), (0.05, 0.15)]],
+    '2': [[(0.05, 0.82), (0.25, 1), (0.65, 1), (0.85, 0.82), (0.85, 0.6), (0.02, 0), (0.88, 0)]],
+    'C': [[(0.85, 0.82), (0.6, 1), (0.25, 1), (0.02, 0.7), (0.02, 0.3), (0.25, 0), (0.6, 0), (0.85, 0.18)]],
+    '1': [[(0.2, 0.8), (0.45, 1), (0.45, 0)], [(0.15, 0), (0.75, 0)]],
+    '0': [[(0.45, 1), (0.12, 0.85), (0, 0.5), (0.12, 0.15), (0.45, 0), (0.78, 0.15), (0.9, 0.5), (0.78, 0.85), (0.45, 1)]],
+    'U': [[(0, 1), (0, 0.2), (0.2, 0), (0.65, 0), (0.85, 0.2), (0.85, 1)]],
+    'D': [[(0, 0), (0, 1), (0.55, 1), (0.85, 0.72), (0.85, 0.28), (0.55, 0), (0, 0)]],
+    'N': [[(0, 0), (0, 1), (0.85, 0), (0.85, 1)]],
+    'T': [[(0.42, 0), (0.42, 1)], [(0, 1), (0.85, 1)]],
+    'B': [[(0, 0), (0, 1), (0.6, 1), (0.8, 0.85), (0.8, 0.65), (0.6, 0.52), (0, 0.52)], [(0.6, 0.52), (0.85, 0.38), (0.85, 0.15), (0.6, 0), (0, 0)]],
+    'V': [[(0, 1), (0.42, 0), (0.85, 1)]],
+    'G': [[(0.85, 0.82), (0.6, 1), (0.25, 1), (0.02, 0.7), (0.02, 0.3), (0.25, 0), (0.65, 0), (0.85, 0.2), (0.85, 0.45), (0.5, 0.45)]],
+}
+
+def make_text_paths(text, x_start, y_base, char_w=1.55, char_h=2.8, gap=0.35):
+    paths = []
+    cx = x_start
+    for ch in text:
+        strokes = FONT.get(ch, [])
+        w_scale = 0.6 * char_w if ch in ('i', '.') else char_w
+        for st in strokes:
+            paths.append([(cx + px * char_w, y_base + py * char_h) for (px, py) in st])
+        cx += w_scale + gap
+    return paths
+
+url_polys_mm = make_text_paths("hoophoist.com", x_start=-1.5, y_base=39.0, char_w=1.55, char_h=2.8, gap=0.35)
+
+label_polys_mm = (
+    make_text_paths("ESP32", x_start=-4.2, y_base=-22.0, char_w=1.3, char_h=2.2, gap=0.4)
+    + make_text_paths("USB", x_start=-2.5, y_base=-46.8, char_w=1.3, char_h=2.2, gap=0.4)
+    + make_text_paths("CC1101", x_start=-5.0, y_base=18.5, char_w=1.3, char_h=2.2, gap=0.4)
+    + make_text_paths("UP", x_start=-20.5, y_base=-32.6, char_w=1.3, char_h=2.2, gap=0.4)
+    + make_text_paths("DN", x_start=-20.5, y_base=-27.5, char_w=1.3, char_h=2.2, gap=0.4)
+    + make_text_paths("STP", x_start=-20.5, y_base=-22.4, char_w=1.3, char_h=2.2, gap=0.4)
+    + make_text_paths("3V3", x_start=-21.0, y_base=1.8, char_w=1.3, char_h=2.2, gap=0.4)
+)
+
+def emit_silkscreen(filename, polys, mirror_x=False):
+    lines = [
+        "%FSLAX44Y44*%",
+        "%MOMM*%",
+        "%LPD*%",
+        "%ADD10C,0.2000*%",
+        "D10*",
+        "G01*",
+    ]
+    for poly in polys:
+        if len(poly) >= 2:
+            x0_p = -poly[0][0] if mirror_x else poly[0][0]
+            lines.append(f"X{gcoord(x0_p)}Y{gcoord(poly[0][1])}D02*")
+            for px, py in poly[1:]:
+                px_m = -px if mirror_x else px
+                lines.append(f"X{gcoord(px_m)}Y{gcoord(py)}D01*")
+    lines.append("M02*")
+    with open(os.path.join(OUT_DIR, filename), "w") as f:
+        f.write("\n".join(lines) + "\n")
+
+f_silk_polys = logo_polys_mm + url_polys_mm + label_polys_mm
+b_silk_polys = logo_polys_mm + url_polys_mm
+
+emit_silkscreen("goal_tender_carrier-F_SilkS.gbr", f_silk_polys, mirror_x=False)
+emit_silkscreen("goal_tender_carrier-B_SilkS.gbr", b_silk_polys, mirror_x=True)
+
+# 5. Package 8-file PCBWay Gerber Zip
+gerber_files = [
+    "goal_tender_carrier-F_Cu.gbr",
+    "goal_tender_carrier-B_Cu.gbr",
+    "goal_tender_carrier-F_Mask.gbr",
+    "goal_tender_carrier-B_Mask.gbr",
+    "goal_tender_carrier-F_SilkS.gbr",
+    "goal_tender_carrier-B_SilkS.gbr",
+    "goal_tender_carrier-Edge_Cuts.gbr",
+    "goal_tender_carrier.drl",
 ]
-for poly in logo_polys_mm:
-    if len(poly) >= 2:
-        silk_lines.append(f"X{gcoord(poly[0][0])}Y{gcoord(poly[0][1])}D02*")
-        for px, py in poly[1:]:
-            silk_lines.append(f"X{gcoord(px)}Y{gcoord(py)}D01*")
-silk_lines.append("M02*")
-with open(os.path.join(OUT_DIR, "goal_tender_carrier-F_SilkS.gbr"), "w") as f:
-    f.write("\n".join(silk_lines) + "\n")
+zip_path = os.path.join(OUT_DIR, "hoophoist_pcbway_gerbers.zip")
+with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
+    for gf in gerber_files:
+        zf.write(os.path.join(OUT_DIR, gf), arcname=gf)
 
 # SVG Visual Preview (Top-down X-ray view)
 svg = [
@@ -326,12 +439,13 @@ for tr in traces:
     svg.append(f'<polyline points="{pts}" fill="none" stroke="#f59e0b" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round"/>')
 for poly in logo_polys_mm:
     pts = " ".join(f"{x:.2f},{-y:.2f}" for x, y in poly)
-    svg.append(f'<polyline points="{pts}" fill="none" stroke="#ef4444" stroke-width="0.28" stroke-linecap="round" stroke-linejoin="round"/>')
+    svg.append(f'<polyline points="{pts}" fill="none" stroke="#ef4444" stroke-width="0.24" stroke-linecap="round" stroke-linejoin="round"/>')
+for poly in url_polys_mm + label_polys_mm:
+    pts = " ".join(f"{x:.2f},{-y:.2f}" for x, y in poly)
+    svg.append(f'<polyline points="{pts}" fill="none" stroke="#f8fafc" stroke-width="0.22" stroke-linecap="round" stroke-linejoin="round"/>')
 for x, y, pd, dd, lbl in pads:
     svg.append(f'<circle cx="{x:.2f}" cy="{-y:.2f}" r="{pd/2:.2f}" fill="#fbbf24"/>')
     svg.append(f'<circle cx="{x:.2f}" cy="{-y:.2f}" r="{dd/2:.2f}" fill="#0f172a"/>')
-svg.append(f'<text x="0" y="47" fill="#94a3b8" font-size="3" text-anchor="middle" font-family="sans-serif">USB END</text>')
-svg.append(f'<text x="0" y="-45" fill="#94a3b8" font-size="3" text-anchor="middle" font-family="sans-serif">SMA ANTENNA END</text>')
 svg.append("</svg>")
 with open(os.path.join(OUT_DIR, "wiring_preview.svg"), "w") as f:
     f.write("\n".join(svg) + "\n")
