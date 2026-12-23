@@ -29,8 +29,8 @@ LEFT_NAMES = [
     "P25", "P33", "P32", "P35", "P34", "SVN", "SVP", "EN", "3V3"
 ]
 RIGHT_NAMES = [
-    "GND", "CLK", "SD0", "SD1", "P15", "P2", "P0", "P4", "P16", "P17",
-    "P5", "P18", "P19", "GND", "P21", "RX", "TX", "P22", "P23"
+    "CLK", "SD0", "SD1", "P15", "P2", "P0", "P4", "P16", "P17",
+    "P5", "P18", "P19", "GND", "P21", "RX", "TX", "P22", "P23", "GND"
 ]
 
 pads = []  # (x, y, pad_d, drill_d, label)
@@ -119,7 +119,7 @@ traces.append([
 ])
 
 # 3. CC1101 SPI & GDO0 (all from right side of ESP32, >= 2.0mm center-to-center spacing)
-# P4 (GDO0, idx 7) -> inner-most channel
+# P4 (GDO0, idx 6) -> inner-most channel
 traces.append([
     esp_r["P4"],
     (4.0, esp_r["P4"][1]),
@@ -127,15 +127,15 @@ traces.append([
     (-1.27, 14.0),
     cc_pins["GDO0"],
 ])
-# P5 (CSN, idx 10) -> routes around right edge of CC1101 to top
+# P5 (CSN, idx 9) -> outer-right channel around top of CC1101
 traces.append([
     esp_r["P5"],
-    (16.5, esp_r["P5"][1]),
-    (16.5, 31.5),
+    (17.0, esp_r["P5"][1]),
+    (17.0, 31.5),
     (-1.27, 31.5),
     cc_pins["CSN"],
 ])
-# P18 (SCK, idx 11)
+# P18 (SCK, idx 10)
 traces.append([
     esp_r["P18"],
     (6.0, esp_r["P18"][1]),
@@ -143,7 +143,7 @@ traces.append([
     (1.27, 16.5),
     cc_pins["SCK"],
 ])
-# P19 (MISO, idx 12)
+# P19 (MISO, idx 11)
 traces.append([
     esp_r["P19"],
     (8.0, esp_r["P19"][1]),
@@ -151,10 +151,11 @@ traces.append([
     (3.81, 19.0),
     cc_pins["MISO"],
 ])
-# P23 (MOSI, idx 18)
+# P23 (MOSI, idx 17) -> exits right to x=14.5 to clear top-right GND (idx 18)
 traces.append([
     esp_r["P23"],
-    (11.43, 29.0),
+    (14.5, esp_r["P23"][1]),
+    (14.5, 29.0),
     (1.27, 29.0),
     cc_pins["MOSI"],
 ])
@@ -376,6 +377,8 @@ def make_text_paths(text, x_start, y_base, char_w=1.55, char_h=2.8, gap=0.35):
 
 url_polys_mm = make_text_paths("hoophoist.com", x_start=-1.5, y_base=39.0, char_w=1.55, char_h=2.8, gap=0.35)
 
+rev_polys_mm = make_text_paths("V2", x_start=16.5, y_base=-45.5, char_w=1.3, char_h=2.2, gap=0.4)
+
 label_polys_mm = (
     make_text_paths("ESP32", x_start=-4.2, y_base=-22.0, char_w=1.3, char_h=2.2, gap=0.4)
     + make_text_paths("USB", x_start=-2.5, y_base=-46.8, char_w=1.3, char_h=2.2, gap=0.4)
@@ -384,6 +387,7 @@ label_polys_mm = (
     + make_text_paths("DN", x_start=-20.5, y_base=-27.5, char_w=1.3, char_h=2.2, gap=0.4)
     + make_text_paths("STP", x_start=-20.5, y_base=-22.4, char_w=1.3, char_h=2.2, gap=0.4)
     + make_text_paths("3V3", x_start=-21.0, y_base=1.8, char_w=1.3, char_h=2.2, gap=0.4)
+    + rev_polys_mm
 )
 
 def emit_silkscreen(filename, polys, mirror_x=False):
@@ -407,7 +411,7 @@ def emit_silkscreen(filename, polys, mirror_x=False):
         f.write("\n".join(lines) + "\n")
 
 f_silk_polys = logo_polys_mm + url_polys_mm + label_polys_mm
-b_silk_polys = logo_polys_mm + url_polys_mm
+b_silk_polys = logo_polys_mm + url_polys_mm + rev_polys_mm
 
 emit_silkscreen("goal_tender_carrier-F_SilkS.gbr", f_silk_polys, mirror_x=False)
 emit_silkscreen("goal_tender_carrier-B_SilkS.gbr", b_silk_polys, mirror_x=True)
@@ -473,7 +477,62 @@ for i in range(len(all_segs)):
             print(f"WARNING: Crossing between trace {ti} ({a}->{b}) and trace {tj} ({c}->{d})")
             crossings += 1
 
+def point_to_seg_dist(px, py, a, b):
+    ax, ay = a
+    bx, by = b
+    vx, vy = bx - ax, by - ay
+    l2 = vx * vx + vy * vy
+    if l2 == 0.0:
+        return math.hypot(px - ax, py - ay)
+    t = max(0.0, min(1.0, ((px - ax) * vx + (py - ay) * vy) / l2))
+    return math.hypot(px - (ax + t * vx), py - (ay + t * vy))
+
+def is_same_pt(p, q, tol=1e-3):
+    return abs(p[0] - q[0]) < tol and abs(p[1] - q[1]) < tol
+
+# Trace-to-non-endpoint-pad edge clearance check (trace half-width = 0.35mm)
+TRACE_HALF_W = 0.35
+MIN_CLEARANCE = 0.40
+pad_violations = 0
+min_pad_clearance = float("inf")
+for ti, tr in enumerate(traces):
+    start_pt, end_pt = tr[0], tr[-1]
+    for px, py, pd, dd, lbl in pads:
+        if is_same_pt((px, py), start_pt) or is_same_pt((px, py), end_pt):
+            continue
+        for j in range(len(tr) - 1):
+            d = point_to_seg_dist(px, py, tr[j], tr[j + 1]) - (pd / 2.0 + TRACE_HALF_W)
+            if d < min_pad_clearance:
+                min_pad_clearance = d
+            if d < MIN_CLEARANCE:
+                print(f"DRC ERROR: Trace {ti} too close to pad {lbl} ({px:.2f}, {py:.2f}): clearance={d:.3f}mm")
+                pad_violations += 1
+
+# Silkscreen-to-pad clearance check (silkscreen half-width + margin = 0.15mm)
+silk_hits = 0
+for layer_name, polys, mirror_x in [("F_SilkS", f_silk_polys, False), ("B_SilkS", b_silk_polys, True)]:
+    for poly in polys:
+        pts = [(-p[0] if mirror_x else p[0], p[1]) for p in poly]
+        for j in range(len(pts) - 1):
+            for px, py, pd, dd, lbl in pads:
+                d = point_to_seg_dist(px, py, pts[j], pts[j + 1])
+                if d < (pd / 2.0 + 0.15):
+                    print(f"DRC ERROR: {layer_name} overlaps pad {lbl} ({px:.2f}, {py:.2f}): dist={d:.3f}mm")
+                    silk_hits += 1
+
 print(f"Crossing check: {crossings} crossings detected.")
+print(f"Pad clearance check: {pad_violations} violations (min edge clearance: {min_pad_clearance:.3f}mm).")
+print(f"Silkscreen check: {silk_hits} silkscreen pad hits.")
+
+# Netlist confirmation (right-row pins numbered #1..#19 from top, opposite 3V3)
+print("Verified right-row pinout (#1 = top opposite 3V3, #19 = bottom near USB):")
+for target in ["GND", "P23", "P19", "P18", "P5", "P4"]:
+    matches = [f"#{19 - i} (idx {i})" for i, name in enumerate(RIGHT_NAMES) if name == target]
+    print(f"  {target:>3}: {', '.join(matches)}")
+
+if crossings > 0 or pad_violations > 0 or silk_hits > 0:
+    raise SystemExit(1)
+
 print("Generated Carvera PCB files in /Users/brent/Projects/bball/pcb/:")
 for fn in sorted(os.listdir(OUT_DIR)):
     print(" -", fn)

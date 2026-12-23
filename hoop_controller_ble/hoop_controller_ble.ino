@@ -9,12 +9,24 @@
 
 // ============================================================================
 // PIN DEFINITIONS (ESP32 "P" Labels)
+// Set RED_PCB_REV1 to 1 for the 5 red PCBWay rev 1 boards (with 2 solder
+// bridges on pads #1+#2 and #6+#7), or 0 for breadboard / rev 2 boards.
 // ============================================================================
-#define CC1101_SCK   18  // P18
-#define CC1101_MISO  19  // P19
-#define CC1101_MOSI  23  // P23
-#define CC1101_CSN   5   // P5
-#define CC1101_GDO0  4   // P4 (TX Modulation Pin)
+#define RED_PCB_REV1 1
+
+#if RED_PCB_REV1
+  #define CC1101_SCK   19  // P19
+  #define CC1101_MISO  21  // P21 (via Bridge B: pad #6+#7)
+  #define CC1101_MOSI  23  // P23 (via Bridge A: pad #1+#2)
+  #define CC1101_CSN   18  // P18
+  #define CC1101_GDO0  16  // P16 (TX Modulation Pin)
+#else
+  #define CC1101_SCK   18  // P18
+  #define CC1101_MISO  19  // P19
+  #define CC1101_MOSI  23  // P23
+  #define CC1101_CSN   5   // P5
+  #define CC1101_GDO0  4   // P4 (TX Modulation Pin)
+#endif
 
 #define BTN_UP_PIN   13  // P13 -> GND = Start UP cycle
 #define BTN_DOWN_PIN 12  // P12 -> GND = Start DOWN cycle

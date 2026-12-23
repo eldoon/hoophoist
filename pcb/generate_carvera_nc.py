@@ -226,7 +226,7 @@ text_paths = make_text_paths("hoophoist.com", x_start=33.5, y_base=89.0, char_w=
 # 2. Emit Carvera G-Code (.nc)
 # ============================================================================
 nc = [
-    "; HoopHoist Carrier PCB - True Outside Isolation Milling (70x100x1.6mm)",
+    "; HoopHoist Carrier PCB - Rev 2 Pinout - True Outside Isolation Milling (70x100x1.6mm)",
     "; Origin: (0,0) = Bottom-Left corner of 70x100mm blank, Z=0 = top copper",
     "; Tools: T2 = 0.2mm 30-deg V-bit, T5 = 1.0mm Drill, T3 = 0.8mm Corn",
     "G90 G21 G17",
@@ -322,7 +322,7 @@ nc += [
     "M30",
 ]
 
-OUT_TAG = "v2_redhawk_url"
+OUT_TAG = "v3_rev2_pinout_fix"
 nc_path = os.path.join(OUT_DIR, f"hoophoist_carrier_70x100_{OUT_TAG}.nc")
 with open(nc_path, "w") as f:
     f.write("\n".join(nc) + "\n")

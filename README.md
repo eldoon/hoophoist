@@ -47,6 +47,22 @@ An **ESP32 + CC1101** Sub-GHz controller with a **Web Bluetooth** interface (`in
 
 ---
 
+## Carrier PCB (Rev 2)
+
+<p align="center">
+  <img src="pcb/wiring_preview.svg" alt="HoopHoist Carrier PCB Rev 2 Layout" width="280" />
+</p>
+
+All routing stays on bottom copper (`B_Cu`) with the verified 38-pin ESP32 pinout (`P23` routed cleanly around top-right `GND`), Red Hawk + `hoophoist.com` + `V2` silkscreen, and automated DRC checks (`0` crossings, `0` pad-clearance violations, `0` silkscreen pad hits):
+
+- **PCBWay 2-Layer PTH Gerbers:** [`pcb/hoophoist_pcbway_gerbers.zip`](pcb/hoophoist_pcbway_gerbers.zip)
+- **Carvera CNC Isolation G-Code:** [`pcb/carvera_70x100/hoophoist_carrier_70x100_v3_rev2_pinout_fix.nc`](pcb/carvera_70x100/hoophoist_carrier_70x100_v3_rev2_pinout_fix.nc)
+- **Generator Script:** [`pcb/generate_pcb.py`](pcb/generate_pcb.py)
+
+---
+
 ## Flashing Firmware
 
 Open `hoop_controller_ble/hoop_controller_ble.ino` in the Arduino IDE (or `arduino-cli`) with the **ESP32** board package (`esp32:esp32:esp32`) and upload to your ESP32.
+
+> **Board revision toggle (`RED_PCB_REV1`):** At the top of `hoop_controller_ble/hoop_controller_ble.ino`, set `#define RED_PCB_REV1 0` for breadboards or **Rev 2 PCBs** (standard VSPI pinout in the table above), or `1` for **Rev 1 red carrier boards** (with the two solder bridges on pads `#1+#2` and `#6+#7`).
