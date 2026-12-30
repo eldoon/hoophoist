@@ -1,0 +1,78 @@
+[
+  {
+    "id": "gym_coach_mobile",
+    "name": "Gym Coach (Mobile)",
+    "role": "Basketball coach operating HoopHoist one-handed from a phone on the gym floor",
+    "runner_types": [
+      "web"
+    ],
+    "viewport": "390x844",
+    "width": 390,
+    "height": 844,
+    "is_mobile": true,
+    "traits": "Stands under the hoops using one thumb, expects immediate visual feedback, clear error notices when Bluetooth is unavailable, and zero cramped or clipped controls.",
+    "goals": [
+      "Load index.html at 390px width and verify the HoopHoist header, Connect pill, Remote/Settings tabs, 3x3 Hoop Channel grid, Run Duration slider/chips, and RAISE/LOWER/EMERGENCY STOP buttons fit with zero horizontal overflow or collisions",
+      "Tap Hoop 3 and the 1 min duration chip and verify the active badge, slider readout, and preset chip highlight update cleanly",
+      "Tap Connect in a browser without Web Bluetooth and confirm an inline error notice appears instead of a blocking dialog or silent failure",
+      "Switch to the Settings tab, open the Reset Defaults confirmation modal, confirm it fits cleanly on 390px, and dismiss it with Cancel or Escape"
+    ],
+    "frustration_triggers": [
+      "Header title colliding with the Connect button on narrow phones",
+      "Horizontal overflow or clipped buttons in tabs, settings inputs, or modals",
+      "Silent button clicks or raw alert() popups with no inline guidance",
+      "Uncaught console errors or failed asset requests"
+    ]
+  },
+  {
+    "id": "desktop_operator",
+    "name": "Facility Operator (Desktop)",
+    "role": "Gym facility operator configuring hoop names and reviewing settings on a desktop browser",
+    "runner_types": [
+      "web",
+      "noca"
+    ],
+    "viewport": "1440x900",
+    "width": 1440,
+    "height": 900,
+    "is_mobile": false,
+    "traits": "Expects predictable tab switching, custom hoop names that persist across page reloads, clear disconnected vs. connected control states, and obvious navigation to documentation.",
+    "goals": [
+      "Verify the Remote tab initializes with Hoop 1 active and the 5 min preset chip highlighted to match the 5m 00s duration readout",
+      "Open the Settings tab, rename Channel 1 to 'North Main', click Save Names, reload the page, and verify 'North Main' persists on the Remote tab channel grid",
+      "Verify Reset Defaults prompts for confirmation before restoring Hoop 1-9 and shows confirmation toast feedback",
+      "Follow the footer link to learn.html and confirm the Engineering Presentation loads with zero console or network errors"
+    ],
+    "frustration_triggers": [
+      "Custom hoop names lost on reload or out of sync between Settings and Remote tabs",
+      "Destructive reset happening immediately without confirmation",
+      "Unclear disabled buttons or missing toast feedback after saving",
+      "Broken links or 404 assets"
+    ]
+  },
+  {
+    "id": "robotics_student_learner",
+    "name": "Robotics Club Student",
+    "role": "Student stepping through the interactive 10-slide engineering presentation and RF simulator",
+    "runner_types": [
+      "web"
+    ],
+    "viewport": "1440x900",
+    "width": 1440,
+    "height": 900,
+    "is_mobile": false,
+    "traits": "Explores interactive diagrams, steps back and forth across slides using both buttons and arrow keys, clicks every tab, and expects clean scroll behavior.",
+    "goals": [
+      "Open learn.html and step from Slide 1 to Slide 2 using Next, verifying the view scrolls cleanly back to the top and hides the Slide 1 intro hero banner",
+      "Test interactive controls across slides: PCB subsystem tabs on Slide 2, HT6026 channel/direction/DIP waveform simulator on Slide 4, wiring table and antenna calculator on Slide 5, and code/hosting tabs on Slides 7 and 10",
+      "Toggle All Slides / Slide Mode and verify every slide renders without overlapping chrome or broken images",
+      "Check the slide pill bar and bottom navigation on both desktop and mobile for clean readability without mid-word clipping"
+    ],
+    "frustration_triggers": [
+      "Clicking Next leaves the viewport stuck at the bottom of the new slide",
+      "Clipped slide pills or oversized sticky header eating vertical screen space",
+      "Unresponsive simulator buttons, tabs, or broken 3D STL preview/images",
+      "Console errors during slide navigation or canvas interaction"
+    ]
+  }
+]

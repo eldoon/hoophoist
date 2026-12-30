@@ -12,7 +12,8 @@ import math
 import os
 import sys
 
-PCB_DIR = "/Users/brent/Projects/bball/pcb"
+PCB_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_DIR = os.path.dirname(PCB_DIR)
 OUT_DIR = os.path.join(PCB_DIR, "carvera_70x100")
 os.makedirs(OUT_DIR, exist_ok=True)
 
@@ -203,7 +204,7 @@ def make_text_paths(text, x_start, y_base, char_w=2.4, char_h=3.6, gap=0.55):
 # Left side: Red Hawk logo (~18 x 9.3mm), Right side: "hoophoist.com" (~22mm wide)
 import xml.etree.ElementTree as ET
 logo_paths = []
-svg_tree = ET.parse("/Users/brent/Projects/bball/case/redhawk_logo.svg")
+svg_tree = ET.parse(os.path.join(REPO_DIR, "case", "redhawk_logo.svg"))
 LOGO_SCALE = 0.68
 LOGO_CX, LOGO_CY = 22.5, 90.5
 for p_el in svg_tree.getroot().findall(".//{http://www.w3.org/2000/svg}path"):

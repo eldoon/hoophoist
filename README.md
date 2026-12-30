@@ -47,7 +47,24 @@ An **ESP32 + CC1101** Sub-GHz controller with a **Web Bluetooth** interface (`in
 
 ---
 
-## Carrier PCB (Rev 2)
+## Carrier PCBs & Enclosures
+
+### Gen 2 (Hidden Antenna + 5V DC Barrel Jack + Dual MCU)
+Both Gen 2 **`60 × 68 mm`** carrier PCBs share the exact same mechanical envelope (`M3` holes at `±25, ±29 mm`, front-flush `DC-005` `5.5 × 2.1 mm` 5V barrel jack, backup `5V`/`GND` solder pads, `1N5819` reverse/backfeed Schottky diode, `100 µF` decoupling cap, left-side 6-pin button header, and an internal `E07-M1101D` CC1101 bay):
+
+- **Gen 2 ESP32 (30-Pin DOIT DEVKITV1 — Web BLE + Buttons):**
+  - PCBWay Gerbers: [`pcb/gen2_esp32_30pin/hoophoist_gen2_esp32_pcbway_gerbers.zip`](pcb/gen2_esp32_30pin/hoophoist_gen2_esp32_pcbway_gerbers.zip)
+  - Carvera G-Code: [`pcb/gen2_esp32_30pin/hoophoist_gen2_esp32_70x100.nc`](pcb/gen2_esp32_30pin/hoophoist_gen2_esp32_70x100.nc)
+  - Generator: [`pcb/generate_pcb_gen2_esp32.py`](pcb/generate_pcb_gen2_esp32.py)
+- **Gen 2 Wemos D1 Mini (ESP8266 — Wi-Fi Captive Portal + Buttons):**
+  - PCBWay Gerbers: [`pcb/gen2_d1mini_esp8266/hoophoist_gen2_d1mini_pcbway_gerbers.zip`](pcb/gen2_d1mini_esp8266/hoophoist_gen2_d1mini_pcbway_gerbers.zip)
+  - Carvera G-Code: [`pcb/gen2_d1mini_esp8266/hoophoist_gen2_d1mini_70x100.nc`](pcb/gen2_d1mini_esp8266/hoophoist_gen2_d1mini_70x100.nc)
+  - Firmware: [`hoop_controller_wifi/hoop_controller_wifi.ino`](hoop_controller_wifi/hoop_controller_wifi.ino) *(creates `HoopHoist` SoftAP with mobile captive portal + `/api/status` & `/api/cmd` JSON API)*
+  - Generator: [`pcb/generate_pcb_gen2_d1mini.py`](pcb/generate_pcb_gen2_d1mini.py)
+- **Shared Hidden-Antenna Enclosures (`case/hoophoist_gen2_case.scad`):**
+  - **Stealth** (`80 × 112 × 31 mm`, no external buttons) and **Console** (`104 × 112 × 33 mm`, 3× left-side 16 mm buttons) with 100% enclosed internal stubby antenna, screwless multi-color lids, and Bambu Lab H2D `.3mf` plates under [`case/gen2/`](case/gen2/).
+
+### Gen 1 Carrier PCB (Rev 2 — 38-Pin ESP32)
 
 <p align="center">
   <img src="pcb/wiring_preview.svg" alt="HoopHoist Carrier PCB Rev 2 Layout" width="280" />
@@ -63,6 +80,5 @@ All routing stays on bottom copper (`B_Cu`) with the verified 38-pin ESP32 pinou
 
 ## Flashing Firmware
 
-Open `hoop_controller_ble/hoop_controller_ble.ino` in the Arduino IDE (or `arduino-cli`) with the **ESP32** board package (`esp32:esp32:esp32`) and upload to your ESP32.
-
-> **Board revision toggle (`RED_PCB_REV1`):** At the top of `hoop_controller_ble/hoop_controller_ble.ino`, set `#define RED_PCB_REV1 0` for breadboards or **Rev 2 PCBs** (standard VSPI pinout in the table above), or `1` for **Rev 1 red carrier boards** (with the two solder bridges on pads `#1+#2` and `#6+#7`).
+- **ESP32 (Web BLE — Gen 1 & Gen 2):** Open `hoop_controller_ble/hoop_controller_ble.ino` in Arduino IDE (or `arduino-cli`) with `esp32:esp32:esp32:PartitionScheme=huge_app`. Set `#define RED_PCB_REV1 0` for breadboards, **Rev 2**, and **Gen 2 30-pin ESP32** boards (standard VSPI pinout), or `1` for Rev 1 red carrier boards with the two solder bridges.
+- **Wemos D1 Mini (Wi-Fi + Captive Portal — Gen 2):** Open `hoop_controller_wifi/hoop_controller_wifi.ino` with the ESP8266 board package (`esp8266:esp8266:d1_mini`) and upload.

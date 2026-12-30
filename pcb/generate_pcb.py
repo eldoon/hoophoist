@@ -10,7 +10,8 @@ import re
 import zipfile
 import xml.etree.ElementTree as ET
 
-OUT_DIR = "/Users/brent/Projects/bball/pcb"
+OUT_DIR = os.path.dirname(os.path.abspath(__file__))
+REPO_DIR = os.path.dirname(OUT_DIR)
 os.makedirs(OUT_DIR, exist_ok=True)
 
 # Board dimensions (mm), centered at (0, 0) -> matches goal_tender_case.scad standoffs
@@ -319,7 +320,7 @@ def parse_svg_path_to_polylines(d_str, steps=4):
         polys.append(cur)
     return polys
 
-svg_logo_path = "/Users/brent/Projects/bball/case/redhawk_logo.svg"
+svg_logo_path = os.path.join(REPO_DIR, "case", "redhawk_logo.svg")
 logo_polys_mm = []
 if os.path.exists(svg_logo_path):
     svg_tree = ET.parse(svg_logo_path)
@@ -533,6 +534,6 @@ for target in ["GND", "P23", "P19", "P18", "P5", "P4"]:
 if crossings > 0 or pad_violations > 0 or silk_hits > 0:
     raise SystemExit(1)
 
-print("Generated Carvera PCB files in /Users/brent/Projects/bball/pcb/:")
+print(f"Generated Carvera PCB files in {OUT_DIR}:")
 for fn in sorted(os.listdir(OUT_DIR)):
     print(" -", fn)

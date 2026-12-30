@@ -10,3 +10,5 @@ live_scope.py
 signal_visualizer.html
 ble_remote.html
 .DS_Store
+result.json
+case/gen2/*.stl

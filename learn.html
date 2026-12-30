@@ -32,15 +32,18 @@
     border-bottom: 1px solid var(--border);
     padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
   }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; }
-  .brand img { width: 32px; height: 32px; border-radius: 8px; }
-  .appbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.05rem; min-width: 0; }
+  .brand img { width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0; }
+  .brand-long { white-space: nowrap; }
+  .brand-short { display: none; white-space: nowrap; }
+  .appbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; flex-shrink: 0; }
   .nav-link, .mode-btn {
     text-decoration: none; color: #93c5fd; font-size: 0.84rem; font-weight: 600;
     background: rgba(59,130,246,0.15); border: 1px solid rgba(59,130,246,0.35);
-    padding: 7px 13px; border-radius: 999px; cursor: pointer;
+    padding: 7px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap;
   }
   .mode-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
 
   /* Deck Navigation Bar */
   .deck-bar {
@@ -52,12 +55,19 @@
     font-size: 0.84rem; color: var(--text-sec);
   }
   .p-track { flex: 1; min-width: 120px; height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
-  .p-fill { height: 100%; width: 14%; background: linear-gradient(90deg, #3b82f6, #10b981); transition: width 0.25s; }
-  .slide-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+  .p-fill { height: 100%; width: 10%; background: linear-gradient(90deg, #3b82f6, #10b981); transition: width 0.25s; }
+  .slide-pills-wrap { position: relative; }
+  .slide-pills {
+    display: flex; gap: 6px; overflow-x: auto; padding: 2px 28px 4px 2px;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 28px), transparent 100%);
+  }
+  .slide-pills::-webkit-scrollbar { display: none; }
   .slide-pill {
     border: 1px solid var(--border); background: var(--surface-2); color: var(--text-sec);
     padding: 6px 11px; border-radius: 999px; font-size: 0.78rem; font-weight: 600;
-    white-space: nowrap; cursor: pointer; transition: all 0.15s;
+    white-space: nowrap; cursor: pointer; transition: all 0.15s; flex-shrink: 0;
   }
   .slide-pill:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
   .slide-pill.active { background: rgba(59,130,246,0.22); color: #93c5fd; border-color: rgba(59,130,246,0.6); }
@@ -68,8 +78,25 @@
     border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px;
     display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
   }
+  .hero.hero-hidden { display: none; }
+  body.show-all .hero.hero-hidden { display: flex; }
   .hero h1 { margin: 0 0 6px; font-size: 1.5rem; }
   .hero p { margin: 0; color: var(--text-sec); font-size: 0.94rem; }
+  @media (max-width: 640px) {
+    .appbar { padding: 8px 12px; gap: 8px; }
+    .brand { font-size: 0.95rem; gap: 7px; }
+    .brand img { width: 26px; height: 26px; }
+    .brand-long { display: none; }
+    .brand-short { display: inline; }
+    .appbar-actions { gap: 5px; }
+    .nav-link, .mode-btn { padding: 5px 9px; font-size: 0.74rem; }
+    .deck-bar { padding: 8px 12px; gap: 6px; }
+    .deck-tip { display: none; }
+    .container { padding: 14px 12px; gap: 16px; }
+    .hero { padding: 16px; gap: 12px; }
+    .hero h1 { font-size: 1.25rem; }
+    .slide { padding: 16px; }
+  }
 
   .slide {
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -256,12 +283,13 @@
 <header class="appbar">
   <div class="brand">
     <img src="assets/hoophoist-logo.svg" alt="HoopHoist">
-    <span>HoopHoist • Engineering Presentation</span>
+    <span class="brand-long">HoopHoist • Engineering Presentation</span>
+    <span class="brand-short">HoopHoist Lab</span>
   </div>
   <div class="appbar-actions">
-    <button class="mode-btn" id="viewModeBtn" onclick="toggleViewMode()">View All Slides</button>
-    <a class="nav-link" href="https://github.com/eldoon/hoophoist" target="_blank" rel="noopener">GitHub Repo ↗</a>
-    <a class="nav-link" href="index.html">Open Remote →</a>
+    <button class="mode-btn" id="viewModeBtn" onclick="toggleViewMode()">All Slides</button>
+    <a class="nav-link" href="https://github.com/eldoon/hoophoist" target="_blank" rel="noopener">GitHub ↗</a>
+    <a class="nav-link" href="index.html">Remote →</a>
   </div>
 </header>
 
@@ -269,13 +297,13 @@
   <div class="deck-top">
     <span id="slideCounter"><strong>Slide 1 of 10</strong> • 1. Problem &amp; Safety</span>
     <div class="p-track"><div class="p-fill" id="deckFill"></div></div>
-    <span style="font-size:0.78rem;">Tip: Use <code>←</code> / <code>→</code> keys to step</span>
+    <span class="deck-tip" style="font-size:0.78rem;">Tip: Use <code>←</code> / <code>→</code> keys to step</span>
   </div>
-  <div class="slide-pills" id="slidePills"></div>
+  <div class="slide-pills-wrap"><div class="slide-pills" id="slidePills"></div></div>
 </div>
 
 <main class="container">
-  <section class="hero">
+  <section class="hero" id="learnHero">
     <div id="learnHawk" style="width:70px;height:70px;flex-shrink:0;"></div>
     <div style="flex:1;min-width:240px;">
       <h1>Reverse-Engineering a Gym Hoist Remote</h1>
@@ -822,13 +850,23 @@ function goToSlide(idx) {
   currentSlide = Math.max(0, Math.min(slides.length - 1, idx));
   slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
   [...pillsWrap.children].forEach((p, i) => p.classList.toggle('active', i === currentSlide));
+  const activePill = pillsWrap.children[currentSlide];
+  if (activePill && activePill.scrollIntoView) {
+    activePill.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+  }
+  const hero = document.getElementById('learnHero');
+  if (hero) hero.classList.toggle('hero-hidden', currentSlide > 0);
   document.getElementById('slideCounter').innerHTML =
     `<strong>Slide ${currentSlide + 1} of ${slides.length}</strong> • ${slides[currentSlide].dataset.title}`;
   document.getElementById('deckFill').style.width = `${((currentSlide + 1) / slides.length) * 100}%`;
   document.getElementById('footerLabel').textContent = `${currentSlide + 1} / ${slides.length}`;
   document.getElementById('prevBtn').disabled = currentSlide === 0;
   document.getElementById('nextBtn').disabled = currentSlide === slides.length - 1;
-  if (showAll) slides[currentSlide].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (showAll) {
+    slides[currentSlide].scrollIntoView({ behavior: 'smooth', block: 'start' });
+  } else {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 }
 
 function stepSlide(delta) {
@@ -840,7 +878,7 @@ function toggleViewMode() {
   document.body.classList.toggle('show-all', showAll);
   const btn = document.getElementById('viewModeBtn');
   btn.classList.toggle('active', showAll);
-  btn.textContent = showAll ? 'Slide-by-Slide Mode' : 'View All Slides';
+  btn.textContent = showAll ? 'Slide Mode' : 'All Slides';
 }
 
 document.addEventListener('keydown', e => {
