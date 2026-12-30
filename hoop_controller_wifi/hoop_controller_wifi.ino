@@ -353,15 +353,20 @@ void handleStatus() {
 
 void handleCmd() {
   String cmd = server.arg("cmd"); cmd.toUpperCase();
+  int newCh = (int)cfg.channel;
+  bool chChanged = false;
   if (server.hasArg("ch")) {
     int ch = server.arg("ch").toInt();
     if (ch < 1 || ch > 9) {
       server.send(400, "text/plain", "Channel must be 1-9");
       return;
     }
-    cfg.channel = (uint8_t)ch;
-    saveConfig();
+    if (ch != newCh) {
+      newCh = ch;
+      chChanged = true;
+    }
   }
+  bool cfgChanged = chChanged;
   if (cmd == "UP" || cmd == "DOWN") {
     int dur = server.hasArg("dur") ? server.arg("dur").toInt()
                                    : (cmd == "UP" ? (int)cfg.upSec : (int)cfg.downSec);
@@ -369,20 +374,31 @@ void handleCmd() {
       server.send(400, "text/plain", "Duration must be 1-900 seconds");
       return;
     }
+    if (chChanged) cfg.channel = (uint8_t)newCh;
     if (cmd == "UP") {
-      cfg.upSec = (uint16_t)dur;
-      saveConfig();
+      if (cfg.upSec != (uint16_t)dur) {
+        cfg.upSec = (uint16_t)dur;
+        cfgChanged = true;
+      }
+      if (cfgChanged) saveConfig();
       startTransmission((uint8_t)STATE_MOVING_UP, cfg.upSec, "WEB");
     } else {
-      cfg.downSec = (uint16_t)dur;
-      saveConfig();
+      if (cfg.downSec != (uint16_t)dur) {
+        cfg.downSec = (uint16_t)dur;
+        cfgChanged = true;
+      }
+      if (cfgChanged) saveConfig();
       startTransmission((uint8_t)STATE_MOVING_DOWN, cfg.downSec, "WEB");
     }
     server.send(200, "text/plain", "OK");
   } else if (cmd == "STOP") {
+    if (chChanged) cfg.channel = (uint8_t)newCh;
+    if (cfgChanged) saveConfig();
     stopTransmission("WEB");
     server.send(200, "text/plain", "OK");
   } else if (cmd == "CH") {
+    if (chChanged) cfg.channel = (uint8_t)newCh;
+    if (cfgChanged) saveConfig();
     server.send(200, "text/plain", "OK");
   } else {
     server.send(400, "text/plain", "Invalid command");
